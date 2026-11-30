@@ -225,6 +225,25 @@
             <div class="resource-group">
                 <div class="heading">
                     <div class="chevron"><i class="open fa fa-angle-down"></i></div>
+                    <a href="#ergani">Ergani</a>
+                </div>
+                <div class="collapse-content">
+                    <ul>
+                        <li><a href="#ergani-employees-list-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>List Employees</a></li>
+                        <li><a href="#ergani-submissions-list-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>List Submissions</a></li>
+                        <li><a href="#ergani-submissions-get-specific-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>Get specific Submission</a></li>
+                        <li><a href="#ergani-work-cards-create-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Submit Work Card</a></li>
+                        <li><a href="#ergani-submissions-resend-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Resend Submission</a></li>
+                        <li><a href="#ergani-submissions-cancel-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Cancel Submission</a></li>
+                        <li><a href="#ergani-submissions-pdf-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>Get Submission PDF</a></li>
+                        <li><a href="#ergani-submissions-delete-delete"><span class="badge delete"><i class="fa fa-times"></i></span>Delete Submission</a></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="resource-group">
+                <div class="heading">
+                    <div class="chevron"><i class="open fa fa-angle-down"></i></div>
                     <a href="#attributes">Attributes</a></div>
                 <div class="collapse-content">
                     <ul>
@@ -11658,6 +11677,1400 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <dd><code>number</code> <span class="required">(required)</span>
                                 <span class="text-muted example"><strong>Example:&nbsp;</strong><span>901</span></span>
                                 <p>The id of the Asset Movement to delete. Must belong to the current company and must not have a <code>dcl_id</code>.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split"><hr>
+
+            <div class="middle">
+                <section class="resource-group" id="ergani"><h2 class="group-heading">Ergani <a class="permalink" href="#ergani">&para;</a></h2>
+                    <p>The Ergani endpoints let you submit digital work cards (clock in / clock out) of your employees to the
+                        ERGANI information system of the Greek Ministry of Labour, and read back every Ergani submission of your
+                        company &mdash; including the work schedules, leaves and overtime submitted from the Workadu app.</p>
+                    <p>They use the same Ergani credentials (per company or per branch) you configured in
+                        <strong>Settings &rarr; Integrations &rarr; Ergani</strong>. Every call returns <code>403</code> when the
+                        Ergani integration is not enabled.</p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Method</th>
+                            <th>Endpoint</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>GET</td>
+                            <td>/api/ergani/employees</td>
+                            <td>List the active employees</td>
+                        </tr>
+                        <tr>
+                            <td>GET</td>
+                            <td>/api/ergani/submissions</td>
+                            <td>List Ergani submissions (newest first)</td>
+                        </tr>
+                        <tr>
+                            <td>GET</td>
+                            <td>/api/ergani/submissions/{id}</td>
+                            <td>Get a submission, including the payload sent to Ergani</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>/api/ergani/work-cards</td>
+                            <td>Submit a work card (clock in / clock out) for an employee</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>/api/ergani/submissions/{id}/resend</td>
+                            <td>Resend a failed work card</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>/api/ergani/submissions/{id}/cancel</td>
+                            <td>Cancel a submission in Ergani</td>
+                        </tr>
+                        <tr>
+                            <td>GET</td>
+                            <td>/api/ergani/submissions/{id}/pdf</td>
+                            <td>Get the official Ergani PDF of a submission</td>
+                        </tr>
+                        <tr>
+                            <td>DELETE</td>
+                            <td>/api/ergani/submissions/{id}</td>
+                            <td>Delete a failed submission</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <h4>Submission object</h4>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>id</code></td><td>number</td><td>The Workadu id of the submission.</td></tr>
+                        <tr><td><code>employee_id</code></td><td>number</td><td>The employee the submission belongs to (see <a href="#ergani-employees-list-get">List Employees</a>).</td></tr>
+                        <tr><td><code>employee_name</code></td><td>string|null</td><td>The employee full name.</td></tr>
+                        <tr><td><code>type</code></td><td>string</td><td>The Ergani document type: <code>WRKCardSE</code> (work card), <code>WTOWeek</code>, <code>WTODaily</code>, <code>WTODailyA</code> (work schedules), <code>WTOLeave</code>, <code>WTOLeaveC</code> (leaves), <code>OvTimeA</code> (overtime).</td></tr>
+                        <tr><td><code>flow</code></td><td>string|null</td><td><code>in</code> (clock in) or <code>out</code> (clock out) for work cards, <code>null</code> for the other types.</td></tr>
+                        <tr><td><code>status</code></td><td>string</td><td><code>submitted</code> when Ergani accepted it and returned a protocol, <code>failed</code> when Ergani rejected it or could not be reached.</td></tr>
+                        <tr><td><code>protocol</code></td><td>string|null</td><td>The Ergani protocol number. <code>null</code> for failed submissions.</td></tr>
+                        <tr><td><code>code</code></td><td>string|null</td><td>The Ergani submission id. <code>null</code> for failed submissions.</td></tr>
+                        <tr><td><code>reference_date</code></td><td>string (Y-m-d)</td><td>The working day the submission refers to. A night-shift clock out keeps the date of its clock in.</td></tr>
+                        <tr><td><code>reference_time</code></td><td>string (H:i:s)|null</td><td>The time of the card (work cards only).</td></tr>
+                        <tr><td><code>submit_date</code></td><td>string (Y-m-d H:i:s)</td><td>When Ergani received it, or when the failed attempt was made.</td></tr>
+                        <tr><td><code>event_id</code></td><td>number|null</td><td>The scheduler event of a schedule / leave submission.</td></tr>
+                        <tr><td><code>created_at</code></td><td>string (Y-m-d H:i:s)</td><td>When the record was created in Workadu.</td></tr>
+                        <tr><td><code>payload</code></td><td>object</td><td>Only on <a href="#ergani-submissions-get-specific-get">Get specific Submission</a>: the exact document sent to Ergani.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <h4>Cursor pagination</h4>
+                    <p>The list endpoints are paginated with a cursor so they stay fast no matter how many records your
+                        company has. Every response contains <code>meta.cursor</code>:</p>
+                    <ul>
+                        <li><code>meta.cursor.next</code> &mdash; pass it as the <code>cursor</code> query parameter to fetch the next page. It is <code>null</code> on the last page.</li>
+                        <li><code>meta.cursor.current</code> &mdash; the cursor you sent.</li>
+                        <li><code>meta.cursor.count</code> &mdash; the number of records in this page.</li>
+                    </ul>
+                    <p>Use the <code>limit</code> query parameter (1&ndash;100, default 20) to set the page size. No total count is returned.</p>
+
+                    <h4>Errors</h4>
+                    <p>Errors have the standard shape <code>{"message": "...", "status_code": 4xx}</code>; validation errors
+                        (<code>422</code>) also contain an <code>errors</code> object with the messages per field. When Ergani itself
+                        rejects a request the response is <code>422</code> with Ergani's message and, under <code>data</code>, the
+                        submission as it was stored.</p>
+                </section>
+            </div>
+
+            <hr class="split">
+            <!-- List Ergani Employees -->
+            <div class="middle">
+                <div class="resource" id="ergani-employees-list"><h3 class="resource-heading">List Employees
+                    <a class="permalink" href="#ergani-employees-list">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method get">GET</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/employees</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                        <span class="tab-button">curl (next page)</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/employees?limit=2"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+      "<span class="hljs-attribute">vat_number</span>": <span class="hljs-string">"123456789"</span>,
+      "<span class="hljs-attribute">branch_id</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">ergani_enabled</span>": <span class="hljs-literal">true</span>
+    },
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">vat_number</span>": <span class="hljs-string">"987654321"</span>,
+      "<span class="hljs-attribute">branch_id</span>": <span class="hljs-number">7</span>,
+      "<span class="hljs-attribute">ergani_enabled</span>": <span class="hljs-literal">true</span>
+    }
+  ]</span>,
+  "<span class="hljs-attribute">meta</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">current</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">count</span>": <span class="hljs-number">2</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/employees?limit=2&amp;cursor=815"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200 (last page)</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">901</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Ioannou Eleni"</span>,
+      "<span class="hljs-attribute">vat_number</span>": <span class="hljs-string">"111222333"</span>,
+      "<span class="hljs-attribute">branch_id</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">ergani_enabled</span>": <span class="hljs-literal">false</span>
+    }
+  ]</span>,
+  "<span class="hljs-attribute">meta</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">current</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">count</span>": <span class="hljs-number">1</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action get" id="ergani-employees-list-get">
+                    <h4 class="action-heading">
+                        <div class="name">List Employees</div>
+                        <a class="method get" href="#ergani-employees-list-get">GET</a>
+                        <code class="uri">/api/ergani/employees</code>
+                    </h4>
+
+                    <p>Lists the active employees of your company, ordered by id, so you can map your own people to the
+                        <code>employee_id</code> used by <a href="#ergani-work-cards-create-post">Submit Work Card</a>.
+                        <code>branch_id</code> is the employee's branch (<code>null</code> for the main company); the card is sent
+                        with that branch's Ergani credentials. <code>ergani_enabled</code> reflects the employee's
+                        &ldquo;Ergani&rdquo; option in Workadu.</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Ergani integration is required for this endpoint</code></td>
+                            <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>An invalid <code>cursor</code> or <code>limit</code>.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>cursor</dt>
+                            <dd><code>number</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>815</span></span>
+                                <p>The <code>meta.cursor.next</code> of the previous page.</p>
+                            </dd>
+                            <dt>limit</dt>
+                            <dd><code>number</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>50</span></span>
+                                <p>Page size, 1&ndash;100. Default 20.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- List Ergani Submissions -->
+            <div class="middle">
+                <div class="resource" id="ergani-submissions-list"><h3 class="resource-heading">List Submissions
+                    <a class="permalink" href="#ergani-submissions-list">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method get">GET</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                        <span class="tab-button">curl + filters</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/submissions?limit=2"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">40127</span>,
+      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+      "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+      "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
+      "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+      "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
+      "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
+      "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
+      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:11"</span>,
+      "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
+      "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 17:02:12"</span>
+    },
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">40119</span>,
+      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+      "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
+      "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
+      "<span class="hljs-attribute">protocol</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">code</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
+      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:58:40"</span>,
+      "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>,
+      "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>
+    }
+  ]</span>,
+  "<span class="hljs-attribute">meta</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">current</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-number">40119</span>,
+      "<span class="hljs-attribute">count</span>": <span class="hljs-number">2</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/submissions?employee_id=815&amp;status=failed&amp;reference_date_from=2026-11-01&amp;reference_date_to=2026-11-30"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">422</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">40119</span>,
+      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+      "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
+      "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
+      "<span class="hljs-attribute">protocol</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">code</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
+      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:58:40"</span>,
+      "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>,
+      "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>
+    }
+  ]</span>,
+  "<span class="hljs-attribute">meta</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">current</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">count</span>": <span class="hljs-number">1</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The given data was invalid."</span>,
+  "<span class="hljs-attribute">errors</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-value">[<span class="hljs-string">"The selected flow is invalid."</span>]</span>
+  }</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action get" id="ergani-submissions-list-get">
+                    <h4 class="action-heading">
+                        <div class="name">List Submissions</div>
+                        <a class="method get" href="#ergani-submissions-list-get">GET</a>
+                        <code class="uri">/api/ergani/submissions</code>
+                    </h4>
+
+                    <p>Lists the Ergani submissions of your company, newest first, with
+                        <a href="#ergani">cursor pagination</a>. All filters are optional and can be combined. The list does not
+                        include the <code>payload</code>; use <a href="#ergani-submissions-get-specific-get">Get specific Submission</a>
+                        for it.</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Ergani integration is required for this endpoint</code></td>
+                            <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>A filter has an invalid value (see <code>errors</code>).</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>employee_id</dt>
+                            <dd><code>number</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>815</span></span>
+                                <p>Only the submissions of this employee.</p>
+                            </dd>
+                            <dt>type</dt>
+                            <dd><code>string</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>WRKCardSE</span></span>
+                                <p>Only this Ergani document type.</p>
+                            </dd>
+                            <dt>flow</dt>
+                            <dd><code>string</code> (optional)
+                                <span class="text-muted example"><strong>Allowed:</strong> in, out</span>
+                                <p>Only clock-in or only clock-out work cards.</p>
+                            </dd>
+                            <dt>status</dt>
+                            <dd><code>string</code> (optional)
+                                <span class="text-muted example"><strong>Allowed:</strong> submitted, failed</span>
+                            </dd>
+                            <dt>reference_date_from</dt>
+                            <dd><code>string (Y-m-d)</code> (optional)
+                                <p>Submissions with <code>reference_date &gt;= reference_date_from</code>.</p>
+                            </dd>
+                            <dt>reference_date_to</dt>
+                            <dd><code>string (Y-m-d)</code> (optional)
+                                <p>Submissions with <code>reference_date &lt;= reference_date_to</code>.</p>
+                            </dd>
+                            <dt>cursor</dt>
+                            <dd><code>number</code> (optional)
+                                <p>The <code>meta.cursor.next</code> of the previous page.</p>
+                            </dd>
+                            <dt>limit</dt>
+                            <dd><code>number</code> (optional)
+                                <p>Page size, 1&ndash;100. Default 20.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Get specific Ergani Submission -->
+            <div class="middle">
+                <div class="resource" id="ergani-submissions-get-specific"><h3 class="resource-heading">Get specific Submission
+                    <a class="permalink" href="#ergani-submissions-get-specific">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method get">GET</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions/{id}</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">https://app.workadu.com/api/ergani/submissions/40127</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">404</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40127</span>,
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+    "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
+    "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
+    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:11"</span>,
+    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
+    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 17:02:12"</span>,
+    "<span class="hljs-attribute">payload</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">Cards</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">Card</span>": <span class="hljs-value">[
+          {
+            "<span class="hljs-attribute">f_afm_ergodoti</span>": <span class="hljs-string">"099999999"</span>,
+            "<span class="hljs-attribute">f_aa</span>": <span class="hljs-string">"0"</span>,
+            "<span class="hljs-attribute">f_comments</span>": <span class="hljs-string">"Κανονική υποβολή"</span>,
+            "<span class="hljs-attribute">Details</span>": <span class="hljs-value">{
+              "<span class="hljs-attribute">CardDetails</span>": <span class="hljs-value">[
+                {
+                  "<span class="hljs-attribute">f_afm</span>": <span class="hljs-string">"123456789"</span>,
+                  "<span class="hljs-attribute">f_eponymo</span>": <span class="hljs-string">"Maria"</span>,
+                  "<span class="hljs-attribute">f_onoma</span>": <span class="hljs-string">"Papadopoulos"</span>,
+                  "<span class="hljs-attribute">f_type</span>": <span class="hljs-string">"1"</span>,
+                  "<span class="hljs-attribute">f_reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
+                  "<span class="hljs-attribute">f_date</span>": <span class="hljs-string">"2026-11-30T17:02:11"</span>,
+                  "<span class="hljs-attribute">f_aitiologia</span>": <span class="hljs-string">""</span>
+                }
+              ]</span>
+            }</span>
+          }
+        ]</span>
+      }</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"No query results for model [App\\Models\\Ergani\\Submission] 40127"</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">404</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action get" id="ergani-submissions-get-specific-get">
+                    <h4 class="action-heading">
+                        <div class="name">Get specific Submission</div>
+                        <a class="method get" href="#ergani-submissions-get-specific-get">GET</a>
+                        <code class="uri">/api/ergani/submissions/{id}</code>
+                    </h4>
+
+                    <p>Returns one submission together with its <code>payload</code>: the exact document Workadu sent to Ergani
+                        (its shape depends on the <code>type</code>).</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [App\Models\Ergani\Submission]</code></td>
+                            <td>No submission with this <code>id</code> exists in your company.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>id</dt>
+                            <dd><code>number</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40127</span></span>
+                                <p>The id of the submission.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Submit Work Card -->
+            <div class="middle">
+                <div class="resource" id="ergani-work-cards-create"><h3 class="resource-heading">Submit Work Card
+                    <a class="permalink" href="#ergani-work-cards-create">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method post">POST</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/work-cards</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl (clock in now)</span>
+                        <span class="tab-button">curl (late clock out)</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">https://app.workadu.com/api/ergani/work-cards</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Content-Type: application/json"</span> \
+<span class="hljs-attribute">-d</span> <span class="hljs-string">'{
+  "employee_id": 812,
+  "flow": "in"
+}'</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">201</span>
+                                <span class="tab-button">422 (Ergani rejected)</span>
+                                <span class="tab-button">422 (validation)</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40130</span>,
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+    "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093402"</span>,
+    "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301301"</span>,
+    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-12-01"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:02"</span>,
+    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 08:59:00"</span>,
+    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"Δεν βρέθηκε εργαζόμενος με ΑΦΜ 123456789"</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>,
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40131</span>,
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
+    "<span class="hljs-attribute">protocol</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">code</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-12-01"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:02"</span>,
+    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>,
+    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The given data was invalid."</span>,
+  "<span class="hljs-attribute">errors</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-value">[<span class="hljs-string">"The selected employee id is invalid."</span>]</span>,
+    "<span class="hljs-attribute">time</span>": <span class="hljs-value">[<span class="hljs-string">"The time field is required when date is present."</span>]</span>,
+    "<span class="hljs-attribute">reason</span>": <span class="hljs-value">[<span class="hljs-string">"The reason field is required when date is present."</span>]</span>
+  }</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">https://app.workadu.com/api/ergani/work-cards</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Content-Type: application/json"</span> \
+<span class="hljs-attribute">-d</span> <span class="hljs-string">'{
+  "employee_id": 812,
+  "flow": "out",
+  "date": "2026-11-29",
+  "time": "18:05",
+  "reason": "003"
+}'</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">201</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40132</span>,
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+    "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093415"</span>,
+    "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301322"</span>,
+    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-29"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"18:05:00"</span>,
+    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 09:14:00"</span>,
+    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 09:14:21"</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action post" id="ergani-work-cards-create-post">
+                    <h4 class="action-heading">
+                        <div class="name">Submit Work Card</div>
+                        <a class="method post" href="#ergani-work-cards-create-post">POST</a>
+                        <code class="uri">/api/ergani/work-cards</code>
+                    </h4>
+
+                    <p>Sends a digital work card (<code>WRKCardSE</code>) of one employee to Ergani: a clock in
+                        (<code>flow: in</code>) or a clock out (<code>flow: out</code>). Call it once per employee. The card is
+                        sent with the Ergani credentials of the employee's branch and is recorded as a submission.</p>
+
+                    <ul>
+                        <li><strong>Real-time card</strong> &mdash; send only <code>employee_id</code> and <code>flow</code>; the
+                            card is stamped with the current time. A clock out sent up to the company's &ldquo;employees last
+                            hour&rdquo; setting (default 04:00) of the day after the employee's previous card keeps that card's
+                            working day, so night shifts close on the right day.</li>
+                        <li><strong>Late card</strong> (&laquo;ετεροχρονισμένη υποβολή&raquo;) &mdash; also send <code>date</code>,
+                            <code>time</code> and <code>reason</code>.</li>
+                    </ul>
+
+                    <p>If Ergani rejects the card, the attempt is still stored with <code>status: failed</code> and returned under
+                        <code>data</code> together with Ergani's message, so you can fix the cause and
+                        <a href="#ergani-submissions-resend-post">resend</a> it.</p>
+
+                    <p><strong>Reason codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>001</code></td><td>ΠΡΟΒΛΗΜΑ ΣΤΗΝ ΗΛΕΚΤΡΟΔΟΤΗΣΗ/ΤΗΛΕΠΙΚΟΙΝΩΝΙΕΣ (power / telecommunications problem)</td></tr>
+                        <tr><td><code>002</code></td><td>ΠΡΟΒΛΗΜΑ ΣΤΑ ΣΥΣΤΗΜΑΤΑ ΤΟΥ ΕΡΓΟΔΟΤΗ (problem in the employer's systems)</td></tr>
+                        <tr><td><code>003</code></td><td>ΠΡΟΒΛΗΜΑ ΣΥΝΔΕΣΗΣ ΜΕ ΤΟ ΠΣ ΕΡΓΑΝΗ (problem connecting to ERGANI)</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Ergani integration is required for this endpoint</code></td>
+                            <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>A field is missing or invalid, e.g. <code>employee_id</code> is not an active employee of your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td>Ergani's message</td>
+                            <td>Ergani rejected the card. <code>data</code> holds the stored submission with <code>status: failed</code>.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>Body Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>employee_id</dt>
+                            <dd><code>number</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>812</span></span>
+                                <p>An active employee of your company (see <a href="#ergani-employees-list-get">List Employees</a>).</p>
+                            </dd>
+                            <dt>flow</dt>
+                            <dd><code>string</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Allowed:</strong> in, out</span>
+                                <p><code>in</code> for clock in, <code>out</code> for clock out.</p>
+                            </dd>
+                            <dt>date</dt>
+                            <dd><code>string (Y-m-d)</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2026-11-29</span></span>
+                                <p>Date of a late card. Requires <code>time</code> and <code>reason</code>.</p>
+                            </dd>
+                            <dt>time</dt>
+                            <dd><code>string (H:i)</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>18:05</span></span>
+                                <p>Time of a late card. Required with <code>date</code>.</p>
+                            </dd>
+                            <dt>reason</dt>
+                            <dd><code>string</code> (optional)
+                                <span class="text-muted example"><strong>Allowed:</strong> 001, 002, 003</span>
+                                <p>Why the card is late (see the reason codes). Required with <code>date</code>.</p>
+                            </dd>
+                            <dt>reference_date</dt>
+                            <dd><code>string (Y-m-d)</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2026-11-29</span></span>
+                                <p>The working day the card belongs to, when it differs from <code>date</code> (e.g. a night shift
+                                    that ends after midnight). Defaults to <code>date</code>, or to today.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Resend Ergani Submission -->
+            <div class="middle">
+                <div class="resource" id="ergani-submissions-resend"><h3 class="resource-heading">Resend Submission
+                    <a class="permalink" href="#ergani-submissions-resend">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method post">POST</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions/{id}/resend</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-attribute">-X</span> <span class="hljs-string">POST</span> <span class="hljs-string">https://app.workadu.com/api/ergani/submissions/40131/resend</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">409</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40131</span>,
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+    "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093420"</span>,
+    "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301330"</span>,
+    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-12-01"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:02"</span>,
+    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 09:20:00"</span>,
+    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"Only work cards (WRKCardSE) can be resent"</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">409</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action post" id="ergani-submissions-resend-post">
+                    <h4 class="action-heading">
+                        <div class="name">Resend Submission</div>
+                        <a class="method post" href="#ergani-submissions-resend-post">POST</a>
+                        <code class="uri">/api/ergani/submissions/{id}/resend</code>
+                    </h4>
+
+                    <p>Resends a failed work card to Ergani as a late card (reason <code>002</code>), keeping its original date
+                        and time. On success the same submission becomes <code>submitted</code> with the new protocol.</p>
+                    <p>It is safe to retry: a submission that Ergani has already accepted is returned unchanged and is not sent
+                        again.</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [App\Models\Ergani\Submission]</code></td>
+                            <td>No submission with this <code>id</code> exists in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Only work cards (WRKCardSE) can be resent</code></td>
+                            <td>The failed submission is a schedule, leave or overtime document; resubmit it from the Workadu app.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td>Ergani's message</td>
+                            <td>Ergani rejected the card again. <code>data</code> holds the submission, still <code>failed</code>.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>id</dt>
+                            <dd><code>number</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40131</span></span>
+                                <p>The id of the submission.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Cancel Ergani Submission -->
+            <div class="middle">
+                <div class="resource" id="ergani-submissions-cancel"><h3 class="resource-heading">Cancel Submission
+                    <a class="permalink" href="#ergani-submissions-cancel">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method post">POST</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions/{id}/cancel</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-attribute">-X</span> <span class="hljs-string">POST</span> <span class="hljs-string">https://app.workadu.com/api/ergani/submissions/40127/cancel</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">409</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The submission with protocol ΕΡΓ1093374 has been cancelled in Ergani"</span>,
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40127</span>,
+    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
+    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+    "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
+    "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
+    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:11"</span>,
+    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
+    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
+    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 17:02:12"</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The submission was not accepted by Ergani"</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">409</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action post" id="ergani-submissions-cancel-post">
+                    <h4 class="action-heading">
+                        <div class="name">Cancel Submission</div>
+                        <a class="method post" href="#ergani-submissions-cancel-post">POST</a>
+                        <code class="uri">/api/ergani/submissions/{id}/cancel</code>
+                    </h4>
+
+                    <p>Cancels a submission in Ergani, by its protocol. Only submissions that Ergani accepted can be cancelled; a
+                        failed one was never registered in Ergani and can simply be <a href="#ergani-submissions-delete-delete">deleted</a>.</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [App\Models\Ergani\Submission]</code></td>
+                            <td>No submission with this <code>id</code> exists in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>The submission was not accepted by Ergani</code></td>
+                            <td>The submission is <code>failed</code>, there is nothing to cancel in Ergani.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td>Ergani's message</td>
+                            <td>Ergani refused the cancellation (e.g. it is past the allowed period).</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>id</dt>
+                            <dd><code>number</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40127</span></span>
+                                <p>The id of the submission.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Get Ergani Submission PDF -->
+            <div class="middle">
+                <div class="resource" id="ergani-submissions-pdf"><h3 class="resource-heading">Get Submission PDF
+                    <a class="permalink" href="#ergani-submissions-pdf">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method get">GET</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions/{id}/pdf</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">https://app.workadu.com/api/ergani/submissions/40127/pdf</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span> \
+<span class="hljs-attribute">-o</span> <span class="hljs-string">submission.pdf</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Headers</h5>
+                                        <pre><code>Content-Type: application/pdf
+Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
+                                        <h5>Body</h5>
+                                        <pre><code>[PDF binary content]</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action get" id="ergani-submissions-pdf-get">
+                    <h4 class="action-heading">
+                        <div class="name">Get Submission PDF</div>
+                        <a class="method get" href="#ergani-submissions-pdf-get">GET</a>
+                        <code class="uri">/api/ergani/submissions/{id}/pdf</code>
+                    </h4>
+
+                    <p>Downloads the official PDF of a submission from Ergani and returns it as <code>application/pdf</code>
+                        (<code>Content-Disposition: inline</code>, with the file name given by Ergani).</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [App\Models\Ergani\Submission]</code></td>
+                            <td>No submission with this <code>id</code> exists in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>The submission was not accepted by Ergani</code></td>
+                            <td>Failed submissions have no Ergani document.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td>Ergani's message, or <code>Ergani did not return a document</code></td>
+                            <td>Ergani could not provide the PDF.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>id</dt>
+                            <dd><code>number</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40127</span></span>
+                                <p>The id of the submission.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Delete Ergani Submission -->
+            <div class="middle">
+                <div class="resource" id="ergani-submissions-delete"><h3 class="resource-heading">Delete Submission
+                    <a class="permalink" href="#ergani-submissions-delete">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method delete">DELETE</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions/{id}</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-attribute">-X</span> <span class="hljs-string">DELETE</span> <span class="hljs-string">https://app.workadu.com/api/ergani/submissions/40131</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">204</span>
+                                <span class="tab-button">409</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>(empty)</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"Submissions accepted by Ergani cannot be deleted, cancel them instead"</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">409</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action delete" id="ergani-submissions-delete-delete">
+                    <h4 class="action-heading">
+                        <div class="name">Delete Submission</div>
+                        <a class="method delete" href="#ergani-submissions-delete-delete">DELETE</a>
+                        <code class="uri">/api/ergani/submissions/{id}</code>
+                    </h4>
+
+                    <p>Deletes a <code>failed</code> submission from Workadu. Nothing is changed in Ergani. Submissions that Ergani
+                        accepted cannot be deleted; <a href="#ergani-submissions-cancel-post">cancel</a> them instead.</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [App\Models\Ergani\Submission]</code></td>
+                            <td>No submission with this <code>id</code> exists in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Submissions accepted by Ergani cannot be deleted, cancel them instead</code></td>
+                            <td>The submission has an Ergani protocol.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>id</dt>
+                            <dd><code>number</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40131</span></span>
+                                <p>The id of the failed submission.</p>
                             </dd>
                         </dl>
                     </div>
