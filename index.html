@@ -231,6 +231,7 @@
                     <ul>
                         <li><a href="#ergani-employees-list-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>List Employees</a></li>
                         <li><a href="#ergani-submissions-list-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>List Submissions</a></li>
+                        <li><a href="#ergani-events-list-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>List Events</a></li>
                         <li><a href="#ergani-submissions-get-specific-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>Get specific Submission</a></li>
                         <li><a href="#ergani-work-cards-create-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Submit Work Card</a></li>
                         <li><a href="#ergani-submissions-resend-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Resend Submission</a></li>
@@ -11714,6 +11715,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </tr>
                         <tr>
                             <td>GET</td>
+                            <td>/api/ergani/events</td>
+                            <td>List the employee events (shifts, schedules, clock in / out) with their Ergani protocols</td>
+                        </tr>
+                        <tr>
+                            <td>GET</td>
                             <td>/api/ergani/submissions/{id}</td>
                             <td>Get a submission, including the payload sent to Ergani</td>
                         </tr>
@@ -11757,7 +11763,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tbody>
                         <tr><td><code>id</code></td><td>number</td><td>The Workadu id of the submission.</td></tr>
                         <tr><td><code>employee_id</code></td><td>number</td><td>The employee the submission belongs to (see <a href="#ergani-employees-list-get">List Employees</a>).</td></tr>
-                        <tr><td><code>employee_name</code></td><td>string|null</td><td>The employee full name.</td></tr>
+                        <tr><td><code>employee_name</code></td><td>string|null</td><td>The employee full name. For an employee deleted from Workadu, the name written on the work card.</td></tr>
                         <tr><td><code>type</code></td><td>string</td><td>The Ergani document type: <code>WRKCardSE</code> (work card), <code>WTOWeek</code>, <code>WTODaily</code>, <code>WTODailyA</code> (work schedules), <code>WTOLeave</code>, <code>WTOLeaveC</code> (leaves), <code>OvTimeA</code> (overtime).</td></tr>
                         <tr><td><code>flow</code></td><td>string|null</td><td><code>in</code> (clock in) or <code>out</code> (clock out) for work cards, <code>null</code> for the other types.</td></tr>
                         <tr><td><code>status</code></td><td>string</td><td><code>submitted</code> when Ergani accepted it and returned a protocol, <code>failed</code> when Ergani rejected it or could not be reached.</td></tr>
@@ -12197,6 +12203,269 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
             </div>
 
             <hr class="split">
+            <!-- List Ergani Events -->
+            <div class="middle">
+                <div class="resource" id="ergani-events-list"><h3 class="resource-heading">List Events
+                    <a class="permalink" href="#ergani-events-list">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method get">GET</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/events</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                        <span class="tab-button">curl + filters</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/events?limit=2"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">90412</span>,
+      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+      "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-11-30 08:57:00"</span>,
+      "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
+      "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">485</span>,
+      "<span class="hljs-attribute">wto_type</span>": <span class="hljs-string">"WTodailyA"</span>,
+      "<span class="hljs-attribute">comment</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+      "<span class="hljs-attribute">card_in</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">submission_id</span>": <span class="hljs-number">40102</span>,
+        "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093021"</span>
+      }</span>,
+      "<span class="hljs-attribute">card_out</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">submission_id</span>": <span class="hljs-number">40127</span>,
+        "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>
+      }</span>,
+      "<span class="hljs-attribute">submission</span>": <span class="hljs-literal">null</span>
+    },
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">90388</span>,
+      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-11-30 09:00:00"</span>,
+      "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-11-30 17:00:00"</span>,
+      "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">480</span>,
+      "<span class="hljs-attribute">wto_type</span>": <span class="hljs-string">"WEEKLY"</span>,
+      "<span class="hljs-attribute">comment</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+      "<span class="hljs-attribute">card_in</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">card_out</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">submission</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">submission_id</span>": <span class="hljs-number">39870</span>,
+        "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1088410"</span>
+      }</span>
+    }
+  ]</span>,
+  "<span class="hljs-attribute">meta</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">current</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-number">90388</span>,
+      "<span class="hljs-attribute">count</span>": <span class="hljs-number">2</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/events?employee_id=815&amp;status=active&amp;date_from=2026-12-01&amp;date_to=2026-12-07"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">422</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">90520</span>,
+      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
+      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-12-02 09:00:00"</span>,
+      "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-12-02 17:00:00"</span>,
+      "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">480</span>,
+      "<span class="hljs-attribute">wto_type</span>": <span class="hljs-string">"WEEKLY"</span>,
+      "<span class="hljs-attribute">comment</span>": <span class="hljs-string">"Morning shift"</span>,
+      "<span class="hljs-attribute">status</span>": <span class="hljs-string">"active"</span>,
+      "<span class="hljs-attribute">card_in</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">card_out</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">submission</span>": <span class="hljs-literal">null</span>
+    }
+  ]</span>,
+  "<span class="hljs-attribute">meta</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">current</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-literal">null</span>,
+      "<span class="hljs-attribute">count</span>": <span class="hljs-number">1</span>
+    }</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The given data was invalid."</span>,
+  "<span class="hljs-attribute">errors</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">status</span>": <span class="hljs-value">[<span class="hljs-string">"The selected status is invalid."</span>]</span>
+  }</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action get" id="ergani-events-list-get">
+                    <h4 class="action-heading">
+                        <div class="name">List Events</div>
+                        <a class="method get" href="#ergani-events-list-get">GET</a>
+                        <code class="uri">/api/ergani/events</code>
+                    </h4>
+
+                    <p>Lists the employee events of your company &mdash; the same rows as the <strong>Employee events</strong>
+                        board in Workadu &mdash; newest start first, with <a href="#ergani">cursor pagination</a>. An event is a
+                        scheduled shift, or a working period built from the employee's clock in and clock out work cards.
+                        Every event carries the Ergani protocols that cover it. All filters are optional and can be combined.</p>
+
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>id</code></td><td>number</td><td>The Workadu id of the event.</td></tr>
+                        <tr><td><code>employee_id</code></td><td>number</td><td>The employee of the event (see <a href="#ergani-employees-list-get">List Employees</a>).</td></tr>
+                        <tr><td><code>employee_name</code></td><td>string|null</td><td>The employee full name.</td></tr>
+                        <tr><td><code>start</code></td><td>string (Y-m-d H:i:s)</td><td>When the event starts.</td></tr>
+                        <tr><td><code>end</code></td><td>string (Y-m-d H:i:s)</td><td>When the event ends. Equal to <code>start</code> for a clock in that has no clock out yet.</td></tr>
+                        <tr><td><code>duration_minutes</code></td><td>number</td><td>Minutes between <code>start</code> and <code>end</code>.</td></tr>
+                        <tr><td><code>wto_type</code></td><td>string|null</td><td>The Ergani schedule type the event was declared with (e.g. <code>WEEKLY</code>), or <code>WTodailyA</code> for events built from work cards.</td></tr>
+                        <tr><td><code>comment</code></td><td>string|null</td><td>The comment of the event.</td></tr>
+                        <tr><td><code>status</code></td><td>string</td><td>
+                            <code>orphan_punch</code> &mdash; a work card without its pair (e.g. a clock in with no clock out yet);<br>
+                            <code>submitted</code> &mdash; Ergani has accepted a card or schedule for it;<br>
+                            <code>active</code>, <code>draft</code> or <code>cancelled</code> &mdash; the event's status in Workadu when nothing of it is in Ergani yet.</td></tr>
+                        <tr><td><code>card_in</code></td><td>object|null</td><td>The clock in work card of the event: <code>submission_id</code> and <code>protocol</code>.</td></tr>
+                        <tr><td><code>card_out</code></td><td>object|null</td><td>The matching clock out work card: <code>submission_id</code> and <code>protocol</code>.</td></tr>
+                        <tr><td><code>submission</code></td><td>object|null</td><td>The latest schedule submission sent for the event (e.g. <code>WTOWeek</code>): <code>submission_id</code> and <code>protocol</code>. <code>protocol</code> is <code>null</code> when Ergani rejected it.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p>Use <code>submission_id</code> with the <a href="#ergani-submissions-get-specific-get">submission endpoints</a>
+                        to get the payload, the PDF or to cancel it.</p>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Ergani integration is required for this endpoint</code></td>
+                            <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>A filter has an invalid value, or the <code>cursor</code> is not an event of your company (see <code>errors</code>).</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>date_from</dt>
+                            <dd><code>string (Y-m-d)</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2026-12-01</span></span>
+                                <p>Events that end on or after this day.</p>
+                            </dd>
+                            <dt>date_to</dt>
+                            <dd><code>string (Y-m-d)</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2026-12-07</span></span>
+                                <p>Events that start on or before this day. A night shift that crosses midnight is returned for both days.</p>
+                            </dd>
+                            <dt>employee_id</dt>
+                            <dd><code>number</code> (optional)
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>815</span></span>
+                                <p>Only the events of this employee.</p>
+                            </dd>
+                            <dt>status</dt>
+                            <dd><code>string</code> (optional)
+                                <span class="text-muted example"><strong>Allowed:</strong> active, draft, cancelled</span>
+                                <p>Only events with this status in Workadu.</p>
+                            </dd>
+                            <dt>cursor</dt>
+                            <dd><code>number</code> (optional)
+                                <p>The <code>meta.cursor.next</code> of the previous page.</p>
+                            </dd>
+                            <dt>limit</dt>
+                            <dd><code>number</code> (optional)
+                                <p>Page size, 1&ndash;100. Default 20.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
             <!-- Get specific Ergani Submission -->
             <div class="middle">
                 <div class="resource" id="ergani-submissions-get-specific"><h3 class="resource-heading">Get specific Submission
@@ -12505,7 +12774,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
 
                     <p>Sends a digital work card (<code>WRKCardSE</code>) of one employee to Ergani: a clock in
                         (<code>flow: in</code>) or a clock out (<code>flow: out</code>). Call it once per employee. The card is
-                        sent with the Ergani credentials of the employee's branch and is recorded as a submission.</p>
+                        sent with the Ergani credentials of the employee's branch and is recorded as a submission. An accepted
+                        clock in opens an event in <a href="#ergani-events-list-get">List Events</a> and its clock out closes it.</p>
 
                     <ul>
                         <li><strong>Real-time card</strong> &mdash; send only <code>employee_id</code> and <code>flow</code>; the
