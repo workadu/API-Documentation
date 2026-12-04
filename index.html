@@ -11751,6 +11751,12 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </tbody>
                     </table>
 
+                    <h4>Related records</h4>
+                    <p>As with <code>customer</code> in the invoice responses, the employee of a submission or event is returned as a
+                        nested <code>employee</code> object (<code>id</code>, <code>fullname</code>), so more employee fields can be
+                        added later without changing the rest of the response. Filters and request bodies keep the flat
+                        <code>employee_id</code>, like <code>customer_id</code> in the invoice endpoints.</p>
+
                     <h4>Submission object</h4>
                     <table>
                         <thead>
@@ -11762,8 +11768,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </thead>
                         <tbody>
                         <tr><td><code>id</code></td><td>number</td><td>The Workadu id of the submission.</td></tr>
-                        <tr><td><code>employee_id</code></td><td>number</td><td>The employee the submission belongs to (see <a href="#ergani-employees-list-get">List Employees</a>).</td></tr>
-                        <tr><td><code>employee_name</code></td><td>string|null</td><td>The employee full name. For an employee deleted from Workadu, the name written on the work card.</td></tr>
+                        <tr><td><code>employee</code></td><td>object</td><td>The employee the submission belongs to: <code>id</code> (see <a href="#ergani-employees-list-get">List Employees</a>) and <code>fullname</code>. For an employee deleted from Workadu, <code>fullname</code> is the name written on the work card.</td></tr>
                         <tr><td><code>type</code></td><td>string</td><td>The Ergani document type: <code>WRKCardSE</code> (work card), <code>WTOWeek</code>, <code>WTODaily</code>, <code>WTODailyA</code> (work schedules), <code>WTOLeave</code>, <code>WTOLeaveC</code> (leaves), <code>OvTimeA</code> (overtime).</td></tr>
                         <tr><td><code>flow</code></td><td>string|null</td><td><code>in</code> (clock in) or <code>out</code> (clock out) for work cards, <code>null</code> for the other types.</td></tr>
                         <tr><td><code>status</code></td><td>string</td><td><code>submitted</code> when Ergani accepted it and returned a protocol, <code>failed</code> when Ergani rejected it or could not be reached.</td></tr>
@@ -12009,8 +12014,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">id</span>": <span class="hljs-number">40127</span>,
-      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+      "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+        "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+      }</span>,
       "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
       "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
       "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
@@ -12024,8 +12031,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     },
     {
       "<span class="hljs-attribute">id</span>": <span class="hljs-number">40119</span>,
-      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
-      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">id</span>": <span class="hljs-number">815</span>,
+        "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Georgiou Nikos"</span>
+      }</span>,
       "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
       "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
       "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
@@ -12075,8 +12084,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">id</span>": <span class="hljs-number">40119</span>,
-      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
-      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">id</span>": <span class="hljs-number">815</span>,
+        "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Georgiou Nikos"</span>
+      }</span>,
       "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
       "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
       "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
@@ -12243,8 +12254,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">id</span>": <span class="hljs-number">90412</span>,
-      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+      "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+        "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+      }</span>,
       "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-11-30 08:57:00"</span>,
       "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
       "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">485</span>,
@@ -12263,8 +12276,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     },
     {
       "<span class="hljs-attribute">id</span>": <span class="hljs-number">90388</span>,
-      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
-      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">id</span>": <span class="hljs-number">815</span>,
+        "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Georgiou Nikos"</span>
+      }</span>,
       "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-11-30 09:00:00"</span>,
       "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-11-30 17:00:00"</span>,
       "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">480</span>,
@@ -12316,8 +12331,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
     {
       "<span class="hljs-attribute">id</span>": <span class="hljs-number">90520</span>,
-      "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">815</span>,
-      "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Georgiou Nikos"</span>,
+      "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+        "<span class="hljs-attribute">id</span>": <span class="hljs-number">815</span>,
+        "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Georgiou Nikos"</span>
+      }</span>,
       "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-12-02 09:00:00"</span>,
       "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-12-02 17:00:00"</span>,
       "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">480</span>,
@@ -12382,8 +12399,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </thead>
                         <tbody>
                         <tr><td><code>id</code></td><td>number</td><td>The Workadu id of the event.</td></tr>
-                        <tr><td><code>employee_id</code></td><td>number</td><td>The employee of the event (see <a href="#ergani-employees-list-get">List Employees</a>).</td></tr>
-                        <tr><td><code>employee_name</code></td><td>string|null</td><td>The employee full name.</td></tr>
+                        <tr><td><code>employee</code></td><td>object</td><td>The employee of the event: <code>id</code> (see <a href="#ergani-employees-list-get">List Employees</a>) and <code>fullname</code>.</td></tr>
                         <tr><td><code>start</code></td><td>string (Y-m-d H:i:s)</td><td>When the event starts.</td></tr>
                         <tr><td><code>end</code></td><td>string (Y-m-d H:i:s)</td><td>When the event ends. Equal to <code>start</code> for a clock in that has no clock out yet.</td></tr>
                         <tr><td><code>duration_minutes</code></td><td>number</td><td>Minutes between <code>start</code> and <code>end</code>.</td></tr>
@@ -12505,8 +12521,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                         <pre><code>{
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
     "<span class="hljs-attribute">id</span>": <span class="hljs-number">40127</span>,
-    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+    }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
     "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
@@ -12654,8 +12672,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                         <pre><code>{
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
     "<span class="hljs-attribute">id</span>": <span class="hljs-number">40130</span>,
-    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+    }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
     "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
@@ -12679,8 +12699,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>,
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
     "<span class="hljs-attribute">id</span>": <span class="hljs-number">40131</span>,
-    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+    }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
     "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
@@ -12742,8 +12764,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                         <pre><code>{
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
     "<span class="hljs-attribute">id</span>": <span class="hljs-number">40132</span>,
-    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+    }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
     "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
@@ -12916,8 +12940,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                         <pre><code>{
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
     "<span class="hljs-attribute">id</span>": <span class="hljs-number">40131</span>,
-    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+    }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
     "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
@@ -13047,8 +13073,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The submission with protocol ΕΡΓ1093374 has been cancelled in Ergani"</span>,
   "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
     "<span class="hljs-attribute">id</span>": <span class="hljs-number">40127</span>,
-    "<span class="hljs-attribute">employee_id</span>": <span class="hljs-number">812</span>,
-    "<span class="hljs-attribute">employee_name</span>": <span class="hljs-string">"Papadopoulos Maria"</span>,
+    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
+      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
+      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
+    }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
     "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
