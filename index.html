@@ -11692,8 +11692,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         ERGANI information system of the Greek Ministry of Labour, and read back every Ergani submission of your
                         company &mdash; including the work schedules, leaves and overtime submitted from the Workadu app.</p>
                     <p>They use the same Ergani credentials (per company or per branch) you configured in
-                        <strong>Settings &rarr; Integrations &rarr; Ergani</strong>. Every call returns <code>403</code> when the
-                        Ergani integration is not enabled.</p>
+                        <strong>Settings &rarr; Integrations &rarr; Ergani</strong>: work cards of an employee assigned to a
+                        branch use that branch's credentials, every other submission uses the company credentials. Every call
+                        returns <code>403</code> when the Ergani integration is not enabled, or when the API user has the
+                        Operator role.</p>
                     <table>
                         <thead>
                         <tr>
@@ -11771,8 +11773,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr><td><code>employee</code></td><td>object</td><td>The employee the submission belongs to: <code>id</code> (see <a href="#ergani-employees-list-get">List Employees</a>) and <code>fullname</code>. For an employee deleted from Workadu, <code>fullname</code> is the name written on the work card.</td></tr>
                         <tr><td><code>type</code></td><td>string</td><td>The Ergani document type: <code>WRKCardSE</code> (work card), <code>WTOWeek</code>, <code>WTODaily</code>, <code>WTODailyA</code> (work schedules), <code>WTOLeave</code>, <code>WTOLeaveC</code> (leaves), <code>OvTimeA</code> (overtime).</td></tr>
                         <tr><td><code>flow</code></td><td>string|null</td><td><code>in</code> (clock in) or <code>out</code> (clock out) for work cards, <code>null</code> for the other types.</td></tr>
-                        <tr><td><code>status</code></td><td>string</td><td><code>submitted</code> when Ergani accepted it and returned a protocol, <code>failed</code> when Ergani rejected it or could not be reached.</td></tr>
-                        <tr><td><code>protocol</code></td><td>string|null</td><td>The Ergani protocol number. <code>null</code> for failed submissions.</td></tr>
+                        <tr><td><code>status</code></td><td>string</td><td><code>submitted</code> when Ergani accepted it and returned a protocol, <code>failed</code> when Ergani rejected it or could not be reached, <code>cancelled</code> when it was accepted and later cancelled with <a href="#ergani-submissions-cancel-post">Cancel Submission</a>.</td></tr>
+                        <tr><td><code>protocol</code></td><td>string|null</td><td>The Ergani protocol number (kept for cancelled submissions). <code>null</code> for failed submissions.</td></tr>
                         <tr><td><code>code</code></td><td>string|null</td><td>The Ergani submission id. <code>null</code> for failed submissions.</td></tr>
                         <tr><td><code>reference_date</code></td><td>string (Y-m-d)</td><td>The working day the submission refers to. A night-shift clock out keeps the date of its clock in.</td></tr>
                         <tr><td><code>reference_time</code></td><td>string (H:i:s)|null</td><td>The time of the card (work cards only).</td></tr>
@@ -11787,7 +11789,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <p>The list endpoints are paginated with a cursor so they stay fast no matter how many records your
                         company has. Every response contains <code>meta.cursor</code>:</p>
                     <ul>
-                        <li><code>meta.cursor.next</code> &mdash; pass it as the <code>cursor</code> query parameter to fetch the next page. It is <code>null</code> on the last page.</li>
+                        <li><code>meta.cursor.next</code> &mdash; pass it as the <code>cursor</code> query parameter to fetch the next page. It is <code>null</code> on the last page. Treat it as opaque: on <a href="#ergani-events-list-get">List Events</a> it is a string, not an id.</li>
                         <li><code>meta.cursor.current</code> &mdash; the cursor you sent.</li>
                         <li><code>meta.cursor.count</code> &mdash; the number of records in this page.</li>
                     </ul>
@@ -11797,7 +11799,9 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <p>Errors have the standard shape <code>{"message": "...", "status_code": 4xx}</code>; validation errors
                         (<code>422</code>) also contain an <code>errors</code> object with the messages per field. When Ergani itself
                         rejects a request the response is <code>422</code> with Ergani's message and, under <code>data</code>, the
-                        submission as it was stored.</p>
+                        submission as it was stored. When Ergani does not respond (timeout or server error) the response is
+                        <code>502</code> with the same shape; the failed work card is still stored, so you can
+                        <a href="#ergani-submissions-resend-post">resend</a> it later.</p>
                 </section>
             </div>
 
@@ -11942,6 +11946,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td><code>403</code></td>
                             <td><code>Ergani integration is required for this endpoint</code></td>
                             <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Operators cannot use the Ergani endpoints</code></td>
+                            <td>The API user has the Operator role.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -12159,6 +12168,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The Ergani integration is not enabled for the company.</td>
                         </tr>
                         <tr>
+                            <td><code>403</code></td>
+                            <td><code>Operators cannot use the Ergani endpoints</code></td>
+                            <td>The API user has the Operator role.</td>
+                        </tr>
+                        <tr>
                             <td><code>422</code></td>
                             <td><code>The given data was invalid.</code></td>
                             <td>A filter has an invalid value (see <code>errors</code>).</td>
@@ -12190,7 +12204,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             </dd>
                             <dt>status</dt>
                             <dd><code>string</code> (optional)
-                                <span class="text-muted example"><strong>Allowed:</strong> submitted, failed</span>
+                                <span class="text-muted example"><strong>Allowed:</strong> submitted, failed, cancelled</span>
                             </dd>
                             <dt>reference_date_from</dt>
                             <dd><code>string (Y-m-d)</code> (optional)
@@ -12280,8 +12294,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
         "<span class="hljs-attribute">id</span>": <span class="hljs-number">815</span>,
         "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Georgiou Nikos"</span>
       }</span>,
-      "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-11-30 09:00:00"</span>,
-      "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-11-30 17:00:00"</span>,
+      "<span class="hljs-attribute">start</span>": <span class="hljs-string">"2026-11-29 09:00:00"</span>,
+      "<span class="hljs-attribute">end</span>": <span class="hljs-string">"2026-11-29 17:00:00"</span>,
       "<span class="hljs-attribute">duration_minutes</span>": <span class="hljs-number">480</span>,
       "<span class="hljs-attribute">wto_type</span>": <span class="hljs-string">"WEEKLY"</span>,
       "<span class="hljs-attribute">comment</span>": <span class="hljs-literal">null</span>,
@@ -12298,7 +12312,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     "<span class="hljs-attribute">cursor</span>": <span class="hljs-value">{
       "<span class="hljs-attribute">current</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">prev</span>": <span class="hljs-literal">null</span>,
-      "<span class="hljs-attribute">next</span>": <span class="hljs-number">90388</span>,
+      "<span class="hljs-attribute">next</span>": <span class="hljs-string">"MjAyNi0xMS0yOSAwOTowMDowMHw5MDM4OA"</span>,
       "<span class="hljs-attribute">count</span>": <span class="hljs-number">2</span>
     }</span>
   }</span>
@@ -12434,9 +12448,14 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The Ergani integration is not enabled for the company.</td>
                         </tr>
                         <tr>
+                            <td><code>403</code></td>
+                            <td><code>Operators cannot use the Ergani endpoints</code></td>
+                            <td>The API user has the Operator role.</td>
+                        </tr>
+                        <tr>
                             <td><code>422</code></td>
                             <td><code>The given data was invalid.</code></td>
-                            <td>A filter has an invalid value, or the <code>cursor</code> is not an event of your company (see <code>errors</code>).</td>
+                            <td>A filter has an invalid value, or the <code>cursor</code> is not one returned by this endpoint (see <code>errors</code>).</td>
                         </tr>
                         </tbody>
                     </table>
@@ -12465,12 +12484,12 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             </dd>
                             <dt>status</dt>
                             <dd><code>string</code> (optional)
-                                <span class="text-muted example"><strong>Allowed:</strong> active, draft, cancelled</span>
-                                <p>Only events with this status in Workadu.</p>
+                                <span class="text-muted example"><strong>Allowed:</strong> orphan_punch, submitted, active, draft, cancelled</span>
+                                <p>Only events whose <code>status</code> in the response is this value.</p>
                             </dd>
                             <dt>cursor</dt>
-                            <dd><code>number</code> (optional)
-                                <p>The <code>meta.cursor.next</code> of the previous page.</p>
+                            <dd><code>string</code> (optional)
+                                <p>The <code>meta.cursor.next</code> of the previous page. It keeps working even if that event is deleted in the meantime.</p>
                             </dd>
                             <dt>limit</dt>
                             <dd><code>number</code> (optional)
@@ -12845,6 +12864,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The Ergani integration is not enabled for the company.</td>
                         </tr>
                         <tr>
+                            <td><code>403</code></td>
+                            <td><code>Operators cannot use the Ergani endpoints</code></td>
+                            <td>The API user has the Operator role.</td>
+                        </tr>
+                        <tr>
                             <td><code>422</code></td>
                             <td><code>The given data was invalid.</code></td>
                             <td>A field is missing or invalid, e.g. <code>employee_id</code> is not an active employee of your company.</td>
@@ -12853,6 +12877,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td><code>422</code></td>
                             <td>Ergani's message</td>
                             <td>Ergani rejected the card. <code>data</code> holds the stored submission with <code>status: failed</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>502</code></td>
+                            <td><code>Ergani is not responding, try again later</code></td>
+                            <td>Ergani timed out or returned a server error. The card is stored as <code>failed</code> under <code>data</code>; resend it later.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -12985,7 +13014,9 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <p>Resends a failed work card to Ergani as a late card (reason <code>002</code>), keeping its original date
                         and time. On success the same submission becomes <code>submitted</code> with the new protocol.</p>
                     <p>It is safe to retry: a submission that Ergani has already accepted is returned unchanged and is not sent
-                        again.</p>
+                        again, and a second call made while the first is still running gets <code>409</code> instead of
+                        sending the card twice. When the resent card is a clock in and its clock out is already in Ergani,
+                        the two are joined into one event in <a href="#ergani-events-list-get">List Events</a>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13008,9 +13039,24 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The failed submission is a schedule, leave or overtime document; resubmit it from the Workadu app.</td>
                         </tr>
                         <tr>
+                            <td><code>409</code></td>
+                            <td><code>Cancelled submissions cannot be resent</code></td>
+                            <td>The submission was cancelled in Ergani; submit a new work card instead.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>The submission is already being resent</code></td>
+                            <td>Another resend of the same submission is still running.</td>
+                        </tr>
+                        <tr>
                             <td><code>422</code></td>
-                            <td>Ergani's message</td>
+                            <td>Ergani's message, or <code>Ergani did not return a protocol for the work card</code></td>
                             <td>Ergani rejected the card again. <code>data</code> holds the submission, still <code>failed</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>502</code></td>
+                            <td><code>Ergani is not responding, try again later</code></td>
+                            <td>Ergani timed out or returned a server error. The submission stays <code>failed</code>.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -13079,7 +13125,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     }</span>,
     "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
     "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"out"</span>,
-    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"submitted"</span>,
+    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"cancelled"</span>,
     "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
     "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
     "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
@@ -13117,6 +13163,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
 
                     <p>Cancels a submission in Ergani, by its protocol. Only submissions that Ergani accepted can be cancelled; a
                         failed one was never registered in Ergani and can simply be <a href="#ergani-submissions-delete-delete">deleted</a>.</p>
+                    <p>After the cancellation the submission keeps its protocol and has <code>status: cancelled</code>; it can no
+                        longer be cancelled, resent or downloaded as PDF, and it can be deleted. Cancelling a work card also
+                        updates its day in <a href="#ergani-events-list-get">List Events</a>: cancelling a clock out turns the
+                        shift back into an <code>orphan_punch</code> of its clock in, and cancelling a clock in leaves its clock
+                        out as an <code>orphan_punch</code>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13136,12 +13187,17 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>The submission was not accepted by Ergani</code></td>
-                            <td>The submission is <code>failed</code>, there is nothing to cancel in Ergani.</td>
+                            <td>The submission is <code>failed</code> or already <code>cancelled</code>, there is nothing to cancel in Ergani.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
                             <td>Ergani's message</td>
-                            <td>Ergani refused the cancellation (e.g. it is past the allowed period).</td>
+                            <td>Ergani refused the cancellation (e.g. it is past the allowed period). Nothing changes in Workadu.</td>
+                        </tr>
+                        <tr>
+                            <td><code>502</code></td>
+                            <td><code>Ergani is not responding, try again later</code></td>
+                            <td>Ergani timed out or returned a server error. Nothing changes in Workadu.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -13201,7 +13257,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                 <div>
                                     <div class="inner"><h5>Headers</h5>
                                         <pre><code>Content-Type: application/pdf
-Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
+Content-Disposition: inline; filename=ergani-submission-40127.pdf; filename*=utf-8''%CE%95%CE%A1%CE%931093374.pdf</code></pre>
                                         <h5>Body</h5>
                                         <pre><code>[PDF binary content]</code></pre>
                                     </div>
@@ -13221,7 +13277,9 @@ Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
                     </h4>
 
                     <p>Downloads the official PDF of a submission from Ergani and returns it as <code>application/pdf</code>
-                        (<code>Content-Disposition: inline</code>, with the file name given by Ergani).</p>
+                        (<code>Content-Disposition: inline</code>). The file name given by Ergani is sent in <code>filename*</code>
+                        (UTF-8, since protocols are in Greek), with an ASCII <code>filename</code> fallback of
+                        <code>ergani-submission-{id}.pdf</code>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13241,12 +13299,17 @@ Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>The submission was not accepted by Ergani</code></td>
-                            <td>Failed submissions have no Ergani document.</td>
+                            <td>The submission is <code>failed</code> (it has no Ergani document) or <code>cancelled</code>.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
                             <td>Ergani's message, or <code>Ergani did not return a document</code></td>
                             <td>Ergani could not provide the PDF.</td>
+                        </tr>
+                        <tr>
+                            <td><code>502</code></td>
+                            <td><code>Ergani is not responding, try again later</code></td>
+                            <td>Ergani timed out or returned a server error.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -13332,8 +13395,9 @@ Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
                         <code class="uri">/api/ergani/submissions/{id}</code>
                     </h4>
 
-                    <p>Deletes a <code>failed</code> submission from Workadu. Nothing is changed in Ergani. Submissions that Ergani
-                        accepted cannot be deleted; <a href="#ergani-submissions-cancel-post">cancel</a> them instead.</p>
+                    <p>Deletes a <code>failed</code> or <code>cancelled</code> submission from Workadu. Nothing is changed in
+                        Ergani. Submissions that Ergani accepted cannot be deleted; <a href="#ergani-submissions-cancel-post">cancel</a>
+                        them first.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13353,7 +13417,7 @@ Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>Submissions accepted by Ergani cannot be deleted, cancel them instead</code></td>
-                            <td>The submission has an Ergani protocol.</td>
+                            <td>The submission is <code>submitted</code> in Ergani.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -13368,7 +13432,7 @@ Content-Disposition: inline; filename="ΕΡΓ1093374.pdf"</code></pre>
                             <dt>id</dt>
                             <dd><code>number</code> <span class="required">(required)</span>
                                 <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40131</span></span>
-                                <p>The id of the failed submission.</p>
+                                <p>The id of the failed or cancelled submission.</p>
                             </dd>
                         </dl>
                     </div>
