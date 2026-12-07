@@ -13257,7 +13257,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                 <div>
                                     <div class="inner"><h5>Headers</h5>
                                         <pre><code>Content-Type: application/pdf
-Content-Disposition: inline; filename=ergani-submission-40127.pdf; filename*=utf-8''%CE%95%CE%A1%CE%931093374.pdf</code></pre>
+Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                                         <h5>Body</h5>
                                         <pre><code>[PDF binary content]</code></pre>
                                     </div>
@@ -13277,9 +13277,10 @@ Content-Disposition: inline; filename=ergani-submission-40127.pdf; filename*=utf
                     </h4>
 
                     <p>Downloads the official PDF of a submission from Ergani and returns it as <code>application/pdf</code>
-                        (<code>Content-Disposition: inline</code>). The file name given by Ergani is sent in <code>filename*</code>
-                        (UTF-8, since protocols are in Greek), with an ASCII <code>filename</code> fallback of
-                        <code>ergani-submission-{id}.pdf</code>.</p>
+                        (<code>Content-Disposition: inline</code>) with the file name given by Ergani, which is the employer's
+                        AFM and the Ergani <code>code</code> of the submission (e.g. <code>999999999-58301277.pdf</code>). A
+                        name that is not plain ASCII is sent in <code>filename*</code>, with <code>ergani-submission-{id}.pdf</code>
+                        as the <code>filename</code> fallback.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
