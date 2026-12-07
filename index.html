@@ -12402,6 +12402,9 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         board in Workadu &mdash; newest start first, with <a href="#ergani">cursor pagination</a>. An event is a
                         scheduled shift, or a working period built from the employee's clock in and clock out work cards.
                         Every event carries the Ergani protocols that cover it. All filters are optional and can be combined.</p>
+                    <p>Work cards are paired by the time they were punched, whatever order they were sent or resent in: each
+                        clock in with the next clock out, a night shift's clock out included. A card left without a pair is an
+                        <code>orphan_punch</code>.</p>
 
                     <table>
                         <thead>
