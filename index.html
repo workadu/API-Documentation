@@ -11694,8 +11694,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <p>They use the same Ergani credentials (per company or per branch) you configured in
                         <strong>Settings &rarr; Integrations &rarr; Ergani</strong>: work cards of an employee assigned to a
                         branch use that branch's credentials, every other submission uses the company credentials. Every call
-                        returns <code>403</code> when the Ergani integration is not enabled, or when the API user has the
-                        Operator role.</p>
+                        returns <code>403</code> when the Ergani integration is not enabled.</p>
                     <table>
                         <thead>
                         <tr>
@@ -11802,6 +11801,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         (timeout or server error) the response is <code>502</code>. In both cases a failed work card is still
                         stored with <code>status: failed</code>; find it with <a href="#ergani-submissions-list-get">List Submissions</a>
                         (<code>status=failed</code>) and <a href="#ergani-submissions-resend-post">resend</a> it.</p>
+                    <p>Messages are returned in the language of the API user (English or Greek), so check the HTTP status
+                        code rather than the message text.</p>
                 </section>
             </div>
 
@@ -11948,11 +11949,6 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The Ergani integration is not enabled for the company.</td>
                         </tr>
                         <tr>
-                            <td><code>403</code></td>
-                            <td><code>Operators cannot use the Ergani endpoints</code></td>
-                            <td>The API user has the Operator role.</td>
-                        </tr>
-                        <tr>
                             <td><code>422</code></td>
                             <td><code>The given data was invalid.</code></td>
                             <td>An invalid <code>cursor</code> or <code>limit</code>.</td>
@@ -12033,7 +12029,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
       "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
       "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
       "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
-      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:11"</span>,
+      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:00"</span>,
       "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
       "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 17:02:12"</span>
@@ -12050,7 +12046,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
       "<span class="hljs-attribute">protocol</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">code</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
-      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:58:40"</span>,
+      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:58:00"</span>,
       "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>,
       "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>
@@ -12103,7 +12099,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
       "<span class="hljs-attribute">protocol</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">code</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
-      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:58:40"</span>,
+      "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:58:00"</span>,
       "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>,
       "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
       "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 08:58:41"</span>
@@ -12151,9 +12147,6 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <a href="#ergani">cursor pagination</a>. All filters are optional and can be combined. The list does not
                         include the <code>payload</code>; use <a href="#ergani-submissions-get-specific-get">Get specific Submission</a>
                         for it.</p>
-
-                    <p>This is the only Ergani endpoint an API user with the Operator role can call; an operator sees only the
-                        submissions they filed themselves.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -12449,11 +12442,6 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The Ergani integration is not enabled for the company.</td>
                         </tr>
                         <tr>
-                            <td><code>403</code></td>
-                            <td><code>Operators cannot use the Ergani endpoints</code></td>
-                            <td>The API user has the Operator role.</td>
-                        </tr>
-                        <tr>
                             <td><code>422</code></td>
                             <td><code>The given data was invalid.</code></td>
                             <td>A filter has an invalid value, or the <code>cursor</code> is not one returned by this endpoint (see <code>errors</code>).</td>
@@ -12551,7 +12539,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
     "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
     "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
-    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:11"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:00"</span>,
     "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
     "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
     "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 17:02:12"</span>,
@@ -12566,8 +12554,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
               "<span class="hljs-attribute">CardDetails</span>": <span class="hljs-value">[
                 {
                   "<span class="hljs-attribute">f_afm</span>": <span class="hljs-string">"123456789"</span>,
-                  "<span class="hljs-attribute">f_eponymo</span>": <span class="hljs-string">"Maria"</span>,
-                  "<span class="hljs-attribute">f_onoma</span>": <span class="hljs-string">"Papadopoulos"</span>,
+                  "<span class="hljs-attribute">f_eponymo</span>": <span class="hljs-string">"Papadopoulos"</span>,
+                  "<span class="hljs-attribute">f_onoma</span>": <span class="hljs-string">"Maria"</span>,
                   "<span class="hljs-attribute">f_type</span>": <span class="hljs-string">"1"</span>,
                   "<span class="hljs-attribute">f_reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
                   "<span class="hljs-attribute">f_date</span>": <span class="hljs-string">"2026-11-30T17:02:11"</span>,
@@ -12702,7 +12690,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093402"</span>,
     "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301301"</span>,
     "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-12-01"</span>,
-    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:02"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:00"</span>,
     "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 08:59:00"</span>,
     "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
     "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>
@@ -12848,18 +12836,28 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>The Ergani integration is not enabled for the company.</td>
                         </tr>
                         <tr>
-                            <td><code>403</code></td>
-                            <td><code>Operators cannot use the Ergani endpoints</code></td>
-                            <td>The API user has the Operator role.</td>
-                        </tr>
-                        <tr>
                             <td><code>422</code></td>
                             <td><code>The given data was invalid.</code></td>
                             <td>A field is missing or invalid, e.g. <code>employee_id</code> is not an active employee of your company.</td>
                         </tr>
                         <tr>
+                            <td><code>409</code></td>
+                            <td><code>This work card has already been submitted</code></td>
+                            <td>Ergani has already accepted a card of this employee with the same flow, working day and time. Nothing is sent.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>A work card for this employee is already being submitted</code></td>
+                            <td>Another card of the same employee is being sent right now. Retry after it finishes.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Ergani credentials are not configured for this branch</code></td>
+                            <td>The employee's branch has no Ergani credentials. The card is stored with <code>status: failed</code>.</td>
+                        </tr>
+                        <tr>
                             <td><code>422</code></td>
-                            <td>Ergani's message</td>
+                            <td>Ergani's message, or <code>Ergani did not return a protocol for the work card</code></td>
                             <td>Ergani rejected the card. It is stored with <code>status: failed</code>.</td>
                         </tr>
                         <tr>
@@ -12963,7 +12961,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093420"</span>,
     "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301330"</span>,
     "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-12-01"</span>,
-    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:02"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:00"</span>,
     "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 09:20:00"</span>,
     "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
     "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>
@@ -13031,6 +13029,16 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td><code>409</code></td>
                             <td><code>The submission is already being resent</code></td>
                             <td>Another resend of the same submission is still running.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>This work card has already been submitted</code></td>
+                            <td>Ergani has already accepted another card of this employee with the same flow, working day and time. Nothing is sent; <a href="#ergani-submissions-delete-delete">delete</a> the failed one.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Ergani credentials are not configured for this branch</code></td>
+                            <td>The branch the card belongs to has no Ergani credentials. The submission stays <code>failed</code>.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -13113,7 +13121,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
     "<span class="hljs-attribute">protocol</span>": <span class="hljs-string">"ΕΡΓ1093374"</span>,
     "<span class="hljs-attribute">code</span>": <span class="hljs-string">"58301277"</span>,
     "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-11-30"</span>,
-    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:11"</span>,
+    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"17:02:00"</span>,
     "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-11-30 17:02:00"</span>,
     "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
     "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-11-30 17:02:12"</span>
@@ -13148,7 +13156,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <p>Cancels a submission in Ergani, by its protocol. Only submissions that Ergani accepted can be cancelled; a
                         failed one was never registered in Ergani and can simply be <a href="#ergani-submissions-delete-delete">deleted</a>.</p>
                     <p>After the cancellation the submission keeps its protocol and has <code>status: cancelled</code>; it can no
-                        longer be cancelled, resent or downloaded as PDF, and it can be deleted. Cancelling a work card also
+                        longer be cancelled, resent, downloaded as PDF or deleted. Cancelling a work card also
                         updates its day in <a href="#ergani-events-list-get">List Events</a>: cancelling a clock out turns the
                         shift back into an <code>orphan_submission</code> of its clock in, and cancelling a clock in leaves its clock
                         out as an <code>orphan_submission</code>.</p>
@@ -13171,7 +13179,17 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>The submission was not accepted by Ergani</code></td>
-                            <td>The submission is <code>failed</code> or already <code>cancelled</code>, there is nothing to cancel in Ergani.</td>
+                            <td>The submission is <code>failed</code>, there is nothing to cancel in Ergani.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>The submission is already cancelled</code></td>
+                            <td>The submission is already <code>cancelled</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Ergani credentials are not configured for this branch</code></td>
+                            <td>The branch the submission belongs to has no Ergani credentials. Nothing changes in Workadu.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -13284,7 +13302,17 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>The submission was not accepted by Ergani</code></td>
-                            <td>The submission is <code>failed</code> (it has no Ergani document) or <code>cancelled</code>.</td>
+                            <td>The submission is <code>failed</code>, it has no Ergani document.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>The submission is already cancelled</code></td>
+                            <td>The submission is <code>cancelled</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Ergani credentials are not configured for this branch</code></td>
+                            <td>The branch the submission belongs to has no Ergani credentials.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -13380,9 +13408,9 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <code class="uri">/api/ergani/submissions/{id}</code>
                     </h4>
 
-                    <p>Deletes a <code>failed</code> or <code>cancelled</code> submission from Workadu. Nothing is changed in
-                        Ergani. Submissions that Ergani accepted cannot be deleted; <a href="#ergani-submissions-cancel-post">cancel</a>
-                        them first.</p>
+                    <p>Deletes a <code>failed</code> submission from Workadu. Nothing is changed in Ergani. Submissions that
+                        Ergani accepted cannot be deleted, and neither can <code>cancelled</code> ones: they keep the record of
+                        what was filed in Ergani.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13404,6 +13432,11 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                             <td><code>Submissions accepted by Ergani cannot be deleted, cancel them instead</code></td>
                             <td>The submission is <code>submitted</code> in Ergani.</td>
                         </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>Cancelled submissions cannot be deleted</code></td>
+                            <td>The submission is <code>cancelled</code>.</td>
+                        </tr>
                         </tbody>
                     </table>
 
@@ -13417,7 +13450,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                             <dt>id</dt>
                             <dd><code>number</code> <span class="required">(required)</span>
                                 <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40131</span></span>
-                                <p>The id of the failed or cancelled submission.</p>
+                                <p>The id of the failed submission.</p>
                             </dd>
                         </dl>
                     </div>
