@@ -238,6 +238,8 @@
                         <li><a href="#ergani-submissions-cancel-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Cancel Submission</a></li>
                         <li><a href="#ergani-submissions-pdf-get"><span class="badge get"><i class="fa fa-arrow-down"></i></span>Get Submission PDF</a></li>
                         <li><a href="#ergani-submissions-delete-delete"><span class="badge delete"><i class="fa fa-times"></i></span>Delete Submission</a></li>
+                        <li><a href="#ergani-employees-sync-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Sync Employees from Ergani</a></li>
+                        <li><a href="#ergani-events-sync-post"><span class="badge post"><i class="fa fa-arrow-up"></i></span>Sync Card Submissions from Ergani</a></li>
                     </ul>
                 </div>
             </div>
@@ -11690,7 +11692,13 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                 <section class="resource-group" id="ergani"><h2 class="group-heading">Ergani <a class="permalink" href="#ergani">&para;</a></h2>
                     <p>The Ergani endpoints let you submit digital work cards (clock in / clock out) of your employees to the
                         ERGANI information system of the Greek Ministry of Labour, and read back every Ergani submission of your
-                        company &mdash; including the work schedules, leaves and overtime submitted from the Workadu app.</p>
+                        company &mdash; including the work schedules, leaves and overtime submitted from the Workadu app. They
+                        can also import into Workadu the employees and the card submissions that Ergani already has.</p>
+                    <aside class="note">
+                        <strong>Postman:</strong> <a href="postman/workadu-ergani.postman_collection.json" download>download the
+                        Ergani Postman collection</a>, import it in Postman (<strong>Import</strong> &rarr; drop the file), set the
+                        <code>api_key</code> collection variable to your API key and send the requests. Every endpoint below is in it.
+                    </aside>
                     <p>They use the same Ergani credentials (per company or per branch) you configured in
                         <strong>Settings &rarr; Integrations &rarr; Ergani</strong>: work cards of an employee assigned to a
                         branch use that branch's credentials, every other submission uses the company credentials. Every call
@@ -11748,6 +11756,16 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td>DELETE</td>
                             <td>/api/ergani/submissions/{id}</td>
                             <td>Delete a failed submission</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>/api/ergani/employees/sync</td>
+                            <td>Import the employees registered in Ergani</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>/api/ergani/events/sync</td>
+                            <td>Import the card submissions and declared schedules Ergani has for a period</td>
                         </tr>
                         </tbody>
                     </table>
@@ -12741,6 +12759,13 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   "time": "18:05",
   "reason": "003"
 }'</span></code></pre>
+                                <h5>Reason</h5>
+                                <pre><code>"reason": "001"  ΠΡΟΒΛΗΜΑ ΣΤΗΝ ΗΛΕΚΤΡΟΔΟΤΗΣΗ/ΤΗΛΕΠΙΚΟΙΝΩΝΙΕΣ
+                 (power / telecommunications problem)
+"reason": "002"  ΠΡΟΒΛΗΜΑ ΣΤΑ ΣΥΣΤΗΜΑΤΑ ΤΟΥ ΕΡΓΟΔΟΤΗ
+                 (problem in the employer's systems)
+"reason": "003"  ΠΡΟΒΛΗΜΑ ΣΥΝΔΕΣΗΣ ΜΕ ΤΟ ΠΣ ΕΡΓΑΝΗ
+                 (problem connecting to ERGANI)</code></pre>
                             </div>
                         </div>
 
@@ -12798,7 +12823,9 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             hour&rdquo; setting (default 04:00) of the day after the employee's previous card keeps that card's
                             working day, so night shifts close on the right day.</li>
                         <li><strong>Late card</strong> (&laquo;ετεροχρονισμένη υποβολή&raquo;) &mdash; also send <code>date</code>,
-                            <code>time</code> and <code>reason</code>.</li>
+                            <code>time</code> and <code>reason</code>. The reason is a code from the table below, e.g.
+                            <code>"reason": "003"</code> when the card could not be sent on time because Ergani could not be
+                            reached.</li>
                     </ul>
 
                     <p>If Ergani rejects the card, the response carries Ergani's message and the attempt is still stored with
@@ -12898,7 +12925,9 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <dt>reason</dt>
                             <dd><code>string</code> (optional)
                                 <span class="text-muted example"><strong>Allowed:</strong> 001, 002, 003</span>
-                                <p>Why the card is late (see the reason codes). Required with <code>date</code>.</p>
+                                <p>Why the card is late. Required with <code>date</code>. <code>001</code> power /
+                                    telecommunications problem, <code>002</code> problem in the employer's systems,
+                                    <code>003</code> problem connecting to ERGANI.</p>
                             </dd>
                             <dt>reference_date</dt>
                             <dd><code>string (Y-m-d)</code> (optional)
@@ -13451,6 +13480,310 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                             <dd><code>number</code> <span class="required">(required)</span>
                                 <span class="text-muted example"><strong>Example:&nbsp;</strong><span>40131</span></span>
                                 <p>The id of the failed submission.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Sync Employees from Ergani -->
+            <div class="middle">
+                <div class="resource" id="ergani-employees-sync"><h3 class="resource-heading">Sync Employees from Ergani
+                    <a class="permalink" href="#ergani-employees-sync">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method post">POST</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/employees/sync</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-attribute">-X</span> <span class="hljs-string">POST</span> <span class="hljs-string">https://app.workadu.com/api/ergani/employees/sync</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">409</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">created</span>": <span class="hljs-number">2</span>,
+    "<span class="hljs-attribute">updated</span>": <span class="hljs-number">14</span>,
+    "<span class="hljs-attribute">skipped_plan_limit</span>": <span class="hljs-number">0</span>,
+    "<span class="hljs-attribute">total</span>": <span class="hljs-number">18</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"A sync from Ergani is already running for this company"</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">409</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action post" id="ergani-employees-sync-post">
+                    <h4 class="action-heading">
+                        <div class="name">Sync Employees from Ergani</div>
+                        <a class="method post" href="#ergani-employees-sync-post">POST</a>
+                        <code class="uri">/api/ergani/employees/sync</code>
+                    </h4>
+
+                    <p>Reads the employees registered in Ergani for your company and imports them into Workadu &mdash; the same
+                        as <strong>Sync from Ergani</strong> on the employees calendar. No request body is needed.</p>
+                    <ul>
+                        <li>An employee whose AFM is not in Workadu yet is created, as long as your plan's employee limit allows
+                            it.</li>
+                        <li>An employee who already exists (same AFM) is updated: name, branch, start date, weekly days and hours,
+                            break, flexible hours and whether their working time is kept digitally in Ergani.</li>
+                        <li>Employees whose employment in Ergani has already ended are skipped.</li>
+                    </ul>
+                    <p>The new employees appear in <a href="#ergani-employees-list-get">List Employees</a>.</p>
+
+                    <p><strong>Response fields</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>created</code></td><td>number</td><td>Employees created in Workadu.</td></tr>
+                        <tr><td><code>updated</code></td><td>number</td><td>Existing employees updated from Ergani.</td></tr>
+                        <tr><td><code>skipped_plan_limit</code></td><td>number</td><td>New employees not created because the plan's employee limit was reached.</td></tr>
+                        <tr><td><code>total</code></td><td>number</td><td>Employees Ergani returned, including the skipped ones.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Ergani integration is required for this endpoint</code></td>
+                            <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>A sync from Ergani is already running for this company</code></td>
+                            <td>Another employee or card submission sync of the company is running. Retry after it finishes.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td>Ergani's message</td>
+                            <td>Ergani refused the request, e.g. the company's Ergani credentials are wrong.</td>
+                        </tr>
+                        <tr>
+                            <td><code>502</code></td>
+                            <td><code>Ergani is not responding, try again later</code></td>
+                            <td>Ergani timed out or returned a server error. Nothing was imported; run the sync again later.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <hr class="split">
+            <!-- Sync Card Submissions from Ergani -->
+            <div class="middle">
+                <div class="resource" id="ergani-events-sync"><h3 class="resource-heading">Sync Card Submissions from Ergani
+                    <a class="permalink" href="#ergani-events-sync">&para;</a></h3></div>
+            </div>
+
+            <div class="right">
+                <div class="definition">
+                    <span class="method post">POST</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/events/sync</span>
+                </div>
+
+                <div class="tabs">
+                    <div class="example-names">
+                        <span>Requests</span>
+                        <span class="tab-button">curl</span>
+                    </div>
+
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">https://app.workadu.com/api/ergani/events/sync</span> \
+<span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
+<span class="hljs-attribute">-H</span> <span class="hljs-string">"Content-Type: application/json"</span> \
+<span class="hljs-attribute">-d</span> <span class="hljs-string">'{
+  "date_from": "2026-11-01",
+  "date_to": "2026-11-30"
+}'</span></code></pre>
+                            </div>
+                        </div>
+
+                        <div class="tabs">
+                            <div class="example-names">
+                                <span>Responses</span>
+                                <span class="tab-button">200</span>
+                                <span class="tab-button">422 (validation)</span>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">real_working</span>": <span class="hljs-number">212</span>,
+    "<span class="hljs-attribute">declared</span>": <span class="hljs-number">240</span>,
+    "<span class="hljs-attribute">skipped_current_month</span>": <span class="hljs-number">0</span>
+  }</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">message</span>": <span class="hljs-string">"The given data was invalid."</span>,
+  "<span class="hljs-attribute">errors</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">date_to</span>": <span class="hljs-value">[<span class="hljs-string">"The sync period can be at most 31 days"</span>]</span>
+  }</span>,
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>
+}</code></pre>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="middle">
+                <div class="action post" id="ergani-events-sync-post">
+                    <h4 class="action-heading">
+                        <div class="name">Sync Card Submissions from Ergani</div>
+                        <a class="method post" href="#ergani-events-sync-post">POST</a>
+                        <code class="uri">/api/ergani/events/sync</code>
+                    </h4>
+
+                    <p>Reads from Ergani, for every day of the period, the real working time (card submissions) and the declared
+                        work schedule of your employees and imports them as events &mdash; the same as <strong>Sync from
+                        Ergani</strong> on the employees calendar. The company and every branch with an Ergani installation
+                        number are read.</p>
+                    <ul>
+                        <li>Each Ergani record becomes an event of the employee with the same AFM; records of an AFM that is not
+                            an employee in Workadu are ignored (run <a href="#ergani-employees-sync-post">Sync Employees</a>
+                            first).</li>
+                        <li>An event with the same employee, start and end that already exists is not created again, so the same
+                            period can be synced more than once.</li>
+                        <li>Ergani only provides closed months: days after the end of last month are skipped and counted in
+                            <code>skipped_current_month</code>.</li>
+                    </ul>
+                    <p>The imported events appear in <a href="#ergani-events-list-get">List Events</a>. The call reads Ergani
+                        twice per day and branch, so a long period takes a while to answer.</p>
+
+                    <p><strong>Response fields</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>Field</th>
+                            <th>Type</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr><td><code>real_working</code></td><td>number</td><td>Events created from the real working time (card submissions).</td></tr>
+                        <tr><td><code>declared</code></td><td>number</td><td>Events created from the declared work schedule.</td></tr>
+                        <tr><td><code>skipped_current_month</code></td><td>number</td><td>Days of the period not read because they are after the end of last month.</td></tr>
+                        </tbody>
+                    </table>
+
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>403</code></td>
+                            <td><code>Ergani integration is required for this endpoint</code></td>
+                            <td>The Ergani integration is not enabled for the company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>A date is missing or not <code>Y-m-d</code>, <code>date_to</code> is before <code>date_from</code>, or the period is longer than 31 days.</td>
+                        </tr>
+                        <tr>
+                            <td><code>409</code></td>
+                            <td><code>A sync from Ergani is already running for this company</code></td>
+                            <td>Another employee or card submission sync of the company is running. Retry after it finishes.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td>Ergani's message</td>
+                            <td>Ergani refused the request, e.g. the company's Ergani credentials are wrong.</td>
+                        </tr>
+                        <tr>
+                            <td><code>502</code></td>
+                            <td><code>Ergani is not responding, try again later</code></td>
+                            <td>Ergani timed out or returned a server error. The events imported before that are kept; run the sync again, nothing is duplicated.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+
+                    <div class="title"><strong>Body Parameters</strong>
+                        <div class="collapse-button show">
+                            <span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>date_from</dt>
+                            <dd><code>string (Y-m-d)</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2026-11-01</span></span>
+                                <p>First day of the period.</p>
+                            </dd>
+                            <dt>date_to</dt>
+                            <dd><code>string (Y-m-d)</code> <span class="required">(required)</span>
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2026-11-30</span></span>
+                                <p>Last day of the period, on or after <code>date_from</code>. The period can be at most 31 days.</p>
                             </dd>
                         </dl>
                     </div>

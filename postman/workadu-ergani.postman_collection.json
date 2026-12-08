@@ -1,0 +1,556 @@
+{
+  "info": {
+    "name": "Workadu API – Ergani",
+    "description": "Ergani endpoints of the Workadu API v2. Full documentation: https://developers.workadu.com/#ergani\n\nSetup: open the collection's Variables tab and set `api_key` to your Workadu API key (it is sent as the Basic auth username, with an empty password). `base_url` is https://app.workadu.com.\n\nFlow: List Employees saves the first employee into `employee_id`. Submit Work Card saves the new submission id into `submission_id`, so Get / Resend / Cancel / PDF / Delete run on it. The list requests save `meta.cursor.next`, so the \"next page\" requests just work.\n\nLate card reasons: \"reason\": \"001\" power / telecommunications problem (ΠΡΟΒΛΗΜΑ ΣΤΗΝ ΗΛΕΚΤΡΟΔΟΤΗΣΗ/ΤΗΛΕΠΙΚΟΙΝΩΝΙΕΣ), \"002\" problem in the employer's systems (ΠΡΟΒΛΗΜΑ ΣΤΑ ΣΥΣΤΗΜΑΤΑ ΤΟΥ ΕΡΓΟΔΟΤΗ), \"003\" problem connecting to ERGANI (ΠΡΟΒΛΗΜΑ ΣΥΝΔΕΣΗΣ ΜΕ ΤΟ ΠΣ ΕΡΓΑΝΗ).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "basic",
+    "basic": [
+      { "key": "username", "value": "{{api_key}}", "type": "string" },
+      { "key": "password", "value": "", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "https://app.workadu.com" },
+    { "key": "api_key", "value": "" },
+    { "key": "employee_id", "value": "" },
+    { "key": "submission_id", "value": "" },
+    { "key": "employees_cursor", "value": "" },
+    { "key": "submissions_cursor", "value": "" },
+    { "key": "events_cursor", "value": "" }
+  ],
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": ["pm.test('Not a server error', function () { pm.expect(pm.response.code).to.be.below(500); });"]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "List Employees",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('employees_cursor', body.meta && body.meta.cursor && body.meta.cursor.next ? body.meta.cursor.next : '');",
+                  "if (body.data && body.data.length && !pm.collectionVariables.get('employee_id')) { pm.collectionVariables.set('employee_id', body.data[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/employees?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "employees"],
+              "query": [{ "key": "limit", "value": "20" }]
+            },
+            "description": "Active employees of the company, ordered by id. Saves the first one into employee_id and meta.cursor.next into employees_cursor."
+          }
+        },
+        {
+          "name": "List Employees – next page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('employees_cursor', body.meta && body.meta.cursor && body.meta.cursor.next ? body.meta.cursor.next : '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/employees?limit=20&cursor={{employees_cursor}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "employees"],
+              "query": [{ "key": "limit", "value": "20" }, { "key": "cursor", "value": "{{employees_cursor}}" }]
+            }
+          }
+        },
+        {
+          "name": "Sync Employees from Ergani",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('counts', () => pm.expect(pm.response.json().data).to.have.all.keys('created', 'updated', 'skipped_plan_limit', 'total'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/employees/sync",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "employees", "sync"]
+            },
+            "description": "Imports the employees registered in Ergani (same as \"Sync from Ergani\" on the employees calendar). No body.\n\nNew AFM → employee created (up to the plan's employee limit). Existing AFM → name, branch, start date, weekly days/hours, break, flexible hours and the Ergani flag are updated. Employees whose employment has ended are skipped.\n\nResponse data: created, updated, skipped_plan_limit, total.\n409 = another sync of the company is running. 422 = Ergani's message (e.g. wrong credentials). 502 = Ergani not responding."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Work cards",
+      "item": [
+        {
+          "name": "Submit Work Card – clock in now",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 submitted or 422 rejected by Ergani', () => pm.expect(pm.response.code).to.be.oneOf([201, 422]));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) { pm.collectionVariables.set('submission_id', body.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/vnd.rengine.v2+json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": {{employee_id}},\n  \"flow\": \"in\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ergani/work-cards",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "work-cards"]
+            },
+            "description": "Real-time clock in. 201 = accepted by Ergani. 422 with only `message` = rejected by Ergani (stored as failed; find it with List Submissions ?status=failed and resend it). 422 with `errors` = validation. 502 = Ergani not responding (also stored as failed)."
+          }
+        },
+        {
+          "name": "Submit Work Card – clock out now",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 submitted or 422 rejected by Ergani', () => pm.expect(pm.response.code).to.be.oneOf([201, 422]));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) { pm.collectionVariables.set('submission_id', body.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/vnd.rengine.v2+json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": {{employee_id}},\n  \"flow\": \"out\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ergani/work-cards",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "work-cards"]
+            },
+            "description": "Real-time clock out. Before the company's 'employees last hour' (default 04:00) of the day after the previous card, it keeps that card's working day (night shifts)."
+          }
+        },
+        {
+          "name": "Submit Work Card – late clock out with reason",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const d = new Date(Date.now() - 24 * 60 * 60 * 1000);",
+                  "const pad = n => String(n).padStart(2, '0');",
+                  "pm.variables.set('late_date', d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('201 submitted or 422 rejected by Ergani', () => pm.expect(pm.response.code).to.be.oneOf([201, 422]));",
+                  "const body = pm.response.json();",
+                  "if (body.data && body.data.id) { pm.collectionVariables.set('submission_id', body.data.id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/vnd.rengine.v2+json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": {{employee_id}},\n  \"flow\": \"out\",\n  \"date\": \"{{late_date}}\",\n  \"time\": \"18:05\",\n  \"reason\": \"003\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ergani/work-cards",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "work-cards"]
+            },
+            "description": "Late card (ετεροχρονισμένη υποβολή). date (Y-m-d) + time (H:i) + reason are required together. Optional reference_date (Y-m-d) for a night shift.\n\nReason codes:\n\"reason\": \"001\"  ΠΡΟΒΛΗΜΑ ΣΤΗΝ ΗΛΕΚΤΡΟΔΟΤΗΣΗ/ΤΗΛΕΠΙΚΟΙΝΩΝΙΕΣ (power / telecommunications problem)\n\"reason\": \"002\"  ΠΡΟΒΛΗΜΑ ΣΤΑ ΣΥΣΤΗΜΑΤΑ ΤΟΥ ΕΡΓΟΔΟΤΗ (problem in the employer's systems)\n\"reason\": \"003\"  ΠΡΟΒΛΗΜΑ ΣΥΝΔΕΣΗΣ ΜΕ ΤΟ ΠΣ ΕΡΓΑΝΗ (problem connecting to ERGANI)\n\nThis example sends 003: the card could not be sent on time because Ergani could not be reached."
+          }
+        },
+        {
+          "name": "Submit Work Card – validation error example",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('422 with field errors', () => { pm.response.to.have.status(422); pm.expect(pm.response.json()).to.have.property('errors'); });"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/vnd.rengine.v2+json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"employee_id\": 0,\n  \"flow\": \"in\",\n  \"date\": \"2026-11-29\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ergani/work-cards",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "work-cards"]
+            },
+            "description": "Unknown employee + date without time/reason. Nothing is sent to Ergani."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Submissions",
+      "item": [
+        {
+          "name": "List Submissions",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('submissions_cursor', body.meta && body.meta.cursor && body.meta.cursor.next ? body.meta.cursor.next : '');",
+                  "if (body.data && body.data.length && !pm.collectionVariables.get('submission_id')) { pm.collectionVariables.set('submission_id', body.data[0].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions"],
+              "query": [{ "key": "limit", "value": "20" }]
+            },
+            "description": "Work cards and other Ergani submissions, newest first, cursor paginated. Saves meta.cursor.next into submissions_cursor."
+          }
+        },
+        {
+          "name": "List Submissions – all filters",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions?employee_id={{employee_id}}&type=WRKCardSE&flow=in&status=submitted&reference_date_from=2026-11-01&reference_date_to=2026-12-31&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions"],
+              "query": [
+                { "key": "employee_id", "value": "{{employee_id}}" },
+                { "key": "type", "value": "WRKCardSE" },
+                { "key": "flow", "value": "in" },
+                { "key": "status", "value": "submitted" },
+                { "key": "reference_date_from", "value": "2026-11-01" },
+                { "key": "reference_date_to", "value": "2026-12-31" },
+                { "key": "limit", "value": "50" }
+              ]
+            },
+            "description": "Untick the filters you don't need."
+          }
+        },
+        {
+          "name": "List Submissions – next page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('submissions_cursor', body.meta && body.meta.cursor && body.meta.cursor.next ? body.meta.cursor.next : '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions?limit=20&cursor={{submissions_cursor}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions"],
+              "query": [{ "key": "limit", "value": "20" }, { "key": "cursor", "value": "{{submissions_cursor}}" }]
+            }
+          }
+        },
+        {
+          "name": "Get Submission (with payload)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions/{{submission_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions", "{{submission_id}}"]
+            },
+            "description": "Includes `payload`: the exact document sent to Ergani."
+          }
+        },
+        {
+          "name": "Resend Submission",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions/{{submission_id}}/resend",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions", "{{submission_id}}", "resend"]
+            },
+            "description": "Resends a failed work card as a late card (reason 002). Idempotent: an accepted one is returned unchanged. 409 for non-card types, 422 if Ergani rejects again."
+          }
+        },
+        {
+          "name": "Cancel Submission",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions/{{submission_id}}/cancel",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions", "{{submission_id}}", "cancel"]
+            },
+            "description": "Only submissions accepted by Ergani (409 for failed ones)."
+          }
+        },
+        {
+          "name": "Get Submission PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions/{{submission_id}}/pdf",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions", "{{submission_id}}", "pdf"]
+            },
+            "description": "Official Ergani PDF (application/pdf). 409 for failed submissions."
+          }
+        },
+        {
+          "name": "Delete Submission",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions/{{submission_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions", "{{submission_id}}"]
+            },
+            "description": "Only failed submissions (204). Accepted ones return 409 – cancel them instead. Cancelled ones return 409 too. Nothing changes in Ergani."
+          }
+        },
+        {
+          "name": "Get Submission – not found (404)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('404', () => pm.response.to.have.status(404));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/submissions/999999999",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "submissions", "999999999"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Events",
+      "item": [
+        {
+          "name": "List Events",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('events_cursor', body.meta && body.meta.cursor && body.meta.cursor.next ? body.meta.cursor.next : '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/events?limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "events"],
+              "query": [{ "key": "limit", "value": "20" }]
+            },
+            "description": "The employee events board: the company's events (shifts, schedules, work cards), newest start first, cursor paginated. Saves meta.cursor.next into events_cursor.\n\nEach event: id, employee {id, fullname}, start, end, duration_minutes, wto_type, comment, status, card_in, card_out, submission.\n- status: orphan_submission (a work card without its pair), submitted (has an Ergani protocol), active, draft, cancelled.\n- card_in / card_out: {submission_id, protocol} of the matching clock in / clock out, or null.\n- submission: {submission_id, protocol} of the schedule submission sent for the event, or null."
+          }
+        },
+        {
+          "name": "List Events – all filters",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/events?date_from=2026-11-01&date_to=2026-12-31&employee_id={{employee_id}}&status=active&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "events"],
+              "query": [
+                { "key": "date_from", "value": "2026-11-01", "description": "Y-m-d. Events that end on or after this day." },
+                { "key": "date_to", "value": "2026-12-31", "description": "Y-m-d. Events that start on or before this day." },
+                { "key": "employee_id", "value": "{{employee_id}}" },
+                { "key": "status", "value": "active", "description": "active | draft | cancelled" },
+                { "key": "limit", "value": "50", "description": "1-100, default 20" }
+              ]
+            },
+            "description": "Untick the filters you don't need. A night shift that crosses midnight is returned for both days."
+          }
+        },
+        {
+          "name": "List Events – next page",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.collectionVariables.set('events_cursor', body.meta && body.meta.cursor && body.meta.cursor.next ? body.meta.cursor.next : '');"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/vnd.rengine.v2+json" }],
+            "url": {
+              "raw": "{{base_url}}/api/ergani/events?limit=20&cursor={{events_cursor}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "events"],
+              "query": [{ "key": "limit", "value": "20" }, { "key": "cursor", "value": "{{events_cursor}}" }]
+            }
+          }
+        },
+        {
+          "name": "Sync Card Submissions from Ergani",
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const now = new Date();",
+                  "const first = new Date(now.getFullYear(), now.getMonth() - 1, 1);",
+                  "const last = new Date(now.getFullYear(), now.getMonth(), 0);",
+                  "const pad = n => String(n).padStart(2, '0');",
+                  "const ymd = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());",
+                  "pm.variables.set('sync_date_from', ymd(first));",
+                  "pm.variables.set('sync_date_to', ymd(last));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('200', () => pm.response.to.have.status(200));",
+                  "pm.test('counts', () => pm.expect(pm.response.json().data).to.have.all.keys('real_working', 'declared', 'skipped_current_month'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/vnd.rengine.v2+json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date_from\": \"{{sync_date_from}}\",\n  \"date_to\": \"{{sync_date_to}}\"\n}",
+              "options": { "raw": { "language": "json" } }
+            },
+            "url": {
+              "raw": "{{base_url}}/api/ergani/events/sync",
+              "host": ["{{base_url}}"],
+              "path": ["api", "ergani", "events", "sync"]
+            },
+            "description": "Imports, for every day of the period, the real working time (card submissions) and the declared work schedule Ergani has, as events (same as \"Sync from Ergani\" on the employees calendar). The company and every branch with an Ergani installation number are read.\n\nBody: date_from, date_to (Y-m-d, date_to on or after date_from, at most 31 days). The pre-request script fills in last month.\n- Records of an AFM that is not an employee are ignored (run Sync Employees first).\n- An event with the same employee, start and end is not created twice: re-syncing a period is safe.\n- Ergani only gives closed months: days after the end of last month are counted in skipped_current_month.\n\nResponse data: real_working, declared, skipped_current_month. 409 = another sync running; 422 = validation or Ergani's message; 502 = Ergani not responding."
+          }
+        }
+      ]
+    }
+  ]
+}
