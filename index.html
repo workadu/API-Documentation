@@ -12402,7 +12402,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         Every event carries the Ergani protocols that cover it. All filters are optional and can be combined.</p>
                     <p>Work cards are paired by the time they were punched, whatever order they were sent or resent in: each
                         clock in with the next clock out, a night shift's clock out included. A card left without a pair is an
-                        <code>orphan_punch</code>.</p>
+                        <code>orphan_submission</code>.</p>
 
                     <table>
                         <thead>
@@ -12421,7 +12421,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr><td><code>wto_type</code></td><td>string|null</td><td>The Ergani schedule type the event was declared with (e.g. <code>WEEKLY</code>), or <code>WTodailyA</code> for events built from work cards.</td></tr>
                         <tr><td><code>comment</code></td><td>string|null</td><td>The comment of the event.</td></tr>
                         <tr><td><code>status</code></td><td>string</td><td>
-                            <code>orphan_punch</code> &mdash; a work card without its pair (e.g. a clock in with no clock out yet);<br>
+                            <code>orphan_submission</code> &mdash; a work card without its pair (e.g. a clock in with no clock out yet);<br>
                             <code>submitted</code> &mdash; Ergani has accepted a card or schedule for it;<br>
                             <code>active</code>, <code>draft</code> or <code>cancelled</code> &mdash; the event's status in Workadu when nothing of it is in Ergani yet.</td></tr>
                         <tr><td><code>card_in</code></td><td>object|null</td><td>The clock in work card of the event: <code>submission_id</code> and <code>protocol</code>.</td></tr>
@@ -12485,7 +12485,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             </dd>
                             <dt>status</dt>
                             <dd><code>string</code> (optional)
-                                <span class="text-muted example"><strong>Allowed:</strong> orphan_punch, submitted, active, draft, cancelled</span>
+                                <span class="text-muted example"><strong>Allowed:</strong> orphan_submission, submitted, active, draft, cancelled</span>
                                 <p>Only events whose <code>status</code> in the response is this value.</p>
                             </dd>
                             <dt>cursor</dt>
@@ -13150,8 +13150,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <p>After the cancellation the submission keeps its protocol and has <code>status: cancelled</code>; it can no
                         longer be cancelled, resent or downloaded as PDF, and it can be deleted. Cancelling a work card also
                         updates its day in <a href="#ergani-events-list-get">List Events</a>: cancelling a clock out turns the
-                        shift back into an <code>orphan_punch</code> of its clock in, and cancelling a clock in leaves its clock
-                        out as an <code>orphan_punch</code>.</p>
+                        shift back into an <code>orphan_submission</code> of its clock in, and cancelling a clock in leaves its clock
+                        out as an <code>orphan_submission</code>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
