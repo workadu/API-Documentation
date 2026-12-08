@@ -11712,7 +11712,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </tr>
                         <tr>
                             <td>GET</td>
-                            <td>/api/ergani/submissions</td>
+                            <td>/api/ergani/cards</td>
                             <td>List Ergani submissions (newest first)</td>
                         </tr>
                         <tr>
@@ -11992,7 +11992,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
             <div class="right">
                 <div class="definition">
                     <span class="method get">GET</span>
-                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/cards</span>
                 </div>
 
                 <div class="tabs">
@@ -12005,7 +12005,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <div class="tab">
                         <div>
                             <div class="inner"><h5>Body</h5>
-                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/submissions?limit=2"</span> \
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/cards?limit=2"</span> \
 <span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
 <span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
                             </div>
@@ -12074,7 +12074,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <div class="tab">
                         <div>
                             <div class="inner"><h5>Body</h5>
-                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/submissions?employee_id=815&amp;status=failed&amp;reference_date_from=2026-11-01&amp;reference_date_to=2026-11-30"</span> \
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/cards?employee_id=815&amp;status=failed&amp;reference_date_from=2026-11-01&amp;reference_date_to=2026-11-30"</span> \
 <span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
 <span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
                             </div>
@@ -12144,7 +12144,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <h4 class="action-heading">
                         <div class="name">List Submissions</div>
                         <a class="method get" href="#ergani-submissions-list-get">GET</a>
-                        <code class="uri">/api/ergani/submissions</code>
+                        <code class="uri">/api/ergani/cards</code>
                     </h4>
 
                     <p>Lists the Ergani submissions of your company, newest first, with
