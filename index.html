@@ -11690,19 +11690,17 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
 
             <div class="middle">
                 <section class="resource-group" id="ergani"><h2 class="group-heading">Ergani <a class="permalink" href="#ergani">&para;</a></h2>
-                    <p>The Ergani endpoints let you submit digital work cards (clock in / clock out) of your employees to the
-                        ERGANI information system of the Greek Ministry of Labour, and read back every Ergani submission of your
-                        company &mdash; including the work schedules, leaves and overtime submitted from the Workadu app. They
-                        can also import into Workadu the employees and the card submissions that Ergani already has.</p>
+                    <p>The Ergani resource submits digital work cards (clock in / clock out) of your employees to ERGANI and
+                        returns the Ergani submissions of your company, including the work schedules, leaves and overtime
+                        submitted from Workadu. It also imports the employees and the card submissions registered in Ergani.</p>
                     <aside class="note">
-                        <strong>Postman:</strong> <a href="postman/workadu-ergani.postman_collection.json" download>download the
-                        Ergani Postman collection</a>, import it in Postman (<strong>Import</strong> &rarr; drop the file), set the
-                        <code>api_key</code> collection variable to your API key and send the requests. Every endpoint below is in it.
+                        <strong>Postman:</strong> <a href="postman/workadu-ergani.postman_collection.json" download>Download the
+                        Ergani Postman collection</a>, import it in Postman and set the <code>api_key</code> collection variable
+                        to your API key.
                     </aside>
-                    <p>They use the same Ergani credentials (per company or per branch) you configured in
-                        <strong>Settings &rarr; Integrations &rarr; Ergani</strong>: work cards of an employee assigned to a
-                        branch use that branch's credentials, every other submission uses the company credentials. Every call
-                        returns <code>403</code> when the Ergani integration is not enabled.</p>
+                    <p>The requests use the Ergani credentials set in <strong>Settings &rarr; Integrations &rarr; Ergani</strong>.
+                        Work cards of an employee assigned to a branch use the branch credentials; all other requests use the
+                        company credentials. All endpoints return <code>403</code> when the Ergani integration is not enabled.</p>
                     <table>
                         <thead>
                         <tr>
@@ -11770,12 +11768,6 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </tbody>
                     </table>
 
-                    <h4>Related records</h4>
-                    <p>As with <code>customer</code> in the invoice responses, the employee of a submission or event is returned as a
-                        nested <code>employee</code> object (<code>id</code>, <code>fullname</code>), so more employee fields can be
-                        added later without changing the rest of the response. Filters and request bodies keep the flat
-                        <code>employee_id</code>, like <code>customer_id</code> in the invoice endpoints.</p>
-
                     <h4>Submission object</h4>
                     <table>
                         <thead>
@@ -11803,24 +11795,21 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     </table>
 
                     <h4>Cursor pagination</h4>
-                    <p>The list endpoints are paginated with a cursor so they stay fast no matter how many records your
-                        company has. Every response contains <code>meta.cursor</code>:</p>
+                    <p>The list endpoints are paginated with a cursor. The response contains <code>meta.cursor</code>:</p>
                     <ul>
-                        <li><code>meta.cursor.next</code> &mdash; pass it as the <code>cursor</code> query parameter to fetch the next page. It is <code>null</code> on the last page. Treat it as opaque: on <a href="#ergani-events-list-get">List Events</a> it is a string, not an id.</li>
-                        <li><code>meta.cursor.current</code> &mdash; the cursor you sent.</li>
-                        <li><code>meta.cursor.count</code> &mdash; the number of records in this page.</li>
+                        <li><code>meta.cursor.next</code> &mdash; the <code>cursor</code> value of the next page, <code>null</code> on the last page. On <a href="#ergani-events-list-get">List Events</a> it is a string.</li>
+                        <li><code>meta.cursor.current</code> &mdash; the <code>cursor</code> of the request.</li>
+                        <li><code>meta.cursor.count</code> &mdash; the number of records in the page.</li>
                     </ul>
-                    <p>Use the <code>limit</code> query parameter (1&ndash;100, default 20) to set the page size. No total count is returned.</p>
+                    <p>The <code>limit</code> query parameter sets the page size (1&ndash;100, default 20).</p>
 
                     <h4>Errors</h4>
-                    <p>Errors have the standard shape <code>{"message": "...", "status_code": 4xx}</code>; validation errors
-                        (<code>422</code>) also contain an <code>errors</code> object with the messages per field. When Ergani itself
-                        rejects a request the response is <code>422</code> with Ergani's message. When Ergani does not respond
-                        (timeout or server error) the response is <code>502</code>. In both cases a failed work card is still
-                        stored with <code>status: failed</code>; find it with <a href="#ergani-submissions-list-get">List Submissions</a>
-                        (<code>status=failed</code>) and <a href="#ergani-submissions-resend-post">resend</a> it.</p>
-                    <p>Messages are returned in the language of the API user (English or Greek), so check the HTTP status
-                        code rather than the message text.</p>
+                    <p>Errors are returned as <code>{"message": "...", "status_code": 4xx}</code>. Validation errors
+                        (<code>422</code>) also contain an <code>errors</code> object with the messages per field. A request
+                        rejected by Ergani returns <code>422</code> with Ergani's message. A request to Ergani that times out or
+                        gets a server error returns <code>502</code>. In both cases the work card is stored with
+                        <code>status: failed</code> and can be <a href="#ergani-submissions-resend-post">resent</a>.</p>
+                    <p>Messages are returned in the language of the API user (English or Greek).</p>
                 </section>
             </div>
 
@@ -11945,11 +11934,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <code class="uri">/api/ergani/employees</code>
                     </h4>
 
-                    <p>Lists the active employees of your company, ordered by id, so you can map your own people to the
-                        <code>employee_id</code> used by <a href="#ergani-work-cards-create-post">Submit Work Card</a>.
-                        <code>branch_id</code> is the employee's branch (<code>null</code> for the main company); the card is sent
-                        with that branch's Ergani credentials. <code>ergani_enabled</code> reflects the employee's
-                        &ldquo;Ergani&rdquo; option in Workadu.</p>
+                    <p>Returns the active employees of your company, ordered by id. <code>id</code> is the
+                        <code>employee_id</code> of <a href="#ergani-work-cards-create-post">Submit Work Card</a>.
+                        <code>branch_id</code> is the branch of the employee (<code>null</code> for the main company).
+                        <code>ergani_enabled</code> is the &ldquo;Ergani&rdquo; option of the employee in Workadu.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -12161,10 +12149,9 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <code class="uri">/api/ergani/submissions</code>
                     </h4>
 
-                    <p>Lists the Ergani submissions of your company, newest first, with
-                        <a href="#ergani">cursor pagination</a>. All filters are optional and can be combined. The list does not
-                        include the <code>payload</code>; use <a href="#ergani-submissions-get-specific-get">Get specific Submission</a>
-                        for it.</p>
+                    <p>Returns the Ergani submissions of your company, newest first, with
+                        <a href="#ergani">cursor pagination</a>. All filters are optional. The <code>payload</code> is returned only
+                        by <a href="#ergani-submissions-get-specific-get">Get specific Submission</a>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -12407,13 +12394,12 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <code class="uri">/api/ergani/events</code>
                     </h4>
 
-                    <p>Lists the employee events of your company &mdash; the same rows as the <strong>Employee events</strong>
-                        board in Workadu &mdash; newest start first, with <a href="#ergani">cursor pagination</a>. An event is a
-                        scheduled shift, or a working period built from the employee's clock in and clock out work cards.
-                        Every event carries the Ergani protocols that cover it. All filters are optional and can be combined.</p>
-                    <p>Work cards are paired by the time they were punched, whatever order they were sent or resent in: each
-                        clock in with the next clock out, a night shift's clock out included. A card left without a pair is an
-                        <code>orphan_submission</code>.</p>
+                    <p>Returns the employee events of your company (the <strong>Employee events</strong> board in Workadu),
+                        newest start first, with <a href="#ergani">cursor pagination</a>. An event is a scheduled shift or a
+                        working period of a clock in and its clock out, with the Ergani protocols that cover it. All filters
+                        are optional.</p>
+                    <p>Each clock in is paired with the next clock out of the employee by card time, including a clock out
+                        after midnight. A card without a pair has status <code>orphan_submission</code>.</p>
 
                     <table>
                         <thead>
@@ -12441,8 +12427,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </tbody>
                     </table>
 
-                    <p>Use <code>submission_id</code> with the <a href="#ergani-submissions-get-specific-get">submission endpoints</a>
-                        to get the payload, the PDF or to cancel it.</p>
+                    <p><code>submission_id</code> is the <code>id</code> of the <a href="#ergani-submissions-get-specific-get">submission endpoints</a>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -12496,7 +12481,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             </dd>
                             <dt>cursor</dt>
                             <dd><code>string</code> (optional)
-                                <p>The <code>meta.cursor.next</code> of the previous page. It keeps working even if that event is deleted in the meantime.</p>
+                                <p>The <code>meta.cursor.next</code> of the previous page.</p>
                             </dd>
                             <dt>limit</dt>
                             <dd><code>number</code> (optional)
@@ -12812,25 +12797,22 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <code class="uri">/api/ergani/work-cards</code>
                     </h4>
 
-                    <p>Sends a digital work card (<code>WRKCardSE</code>) of one employee to Ergani: a clock in
-                        (<code>flow: in</code>) or a clock out (<code>flow: out</code>). Call it once per employee. The card is
-                        sent with the Ergani credentials of the employee's branch and is recorded as a submission. An accepted
-                        clock in opens an event in <a href="#ergani-events-list-get">List Events</a> and its clock out closes it.</p>
+                    <p>Submits a digital work card (<code>WRKCardSE</code>) of one employee to Ergani: a clock in
+                        (<code>flow: in</code>) or a clock out (<code>flow: out</code>). The card is sent with the Ergani
+                        credentials of the employee's branch and is stored as a submission. An accepted clock in opens an event
+                        in <a href="#ergani-events-list-get">List Events</a> and its clock out closes it.</p>
 
                     <ul>
-                        <li><strong>Real-time card</strong> &mdash; send only <code>employee_id</code> and <code>flow</code>; the
-                            card is stamped with the current time. A clock out sent up to the company's &ldquo;employees last
-                            hour&rdquo; setting (default 04:00) of the day after the employee's previous card keeps that card's
-                            working day, so night shifts close on the right day.</li>
-                        <li><strong>Late card</strong> (&laquo;ετεροχρονισμένη υποβολή&raquo;) &mdash; also send <code>date</code>,
-                            <code>time</code> and <code>reason</code>. The reason is a code from the table below, e.g.
-                            <code>"reason": "003"</code> when the card could not be sent on time because Ergani could not be
-                            reached.</li>
+                        <li><strong>Real-time card</strong> &mdash; <code>employee_id</code> and <code>flow</code> only. The card
+                            has the current time. A clock out before the company's &ldquo;employees last hour&rdquo; setting
+                            (default 04:00) of the next day keeps the working day of the previous card.</li>
+                        <li><strong>Late card</strong> (&laquo;ετεροχρονισμένη υποβολή&raquo;) &mdash; also <code>date</code>,
+                            <code>time</code> and <code>reason</code>, e.g. <code>"reason": "003"</code> (problem connecting to
+                            ERGANI).</li>
                     </ul>
 
-                    <p>If Ergani rejects the card, the response carries Ergani's message and the attempt is still stored with
-                        <code>status: failed</code>, so you can fix the cause and
-                        <a href="#ergani-submissions-resend-post">resend</a> it.</p>
+                    <p>A card rejected by Ergani is stored with <code>status: failed</code> and can be
+                        <a href="#ergani-submissions-resend-post">resent</a>.</p>
 
                     <p><strong>Reason codes</strong></p>
                     <table>
@@ -12875,7 +12857,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>A work card for this employee is already being submitted</code></td>
-                            <td>Another card of the same employee is being sent right now. Retry after it finishes.</td>
+                            <td>Another card of the same employee is being submitted.</td>
                         </tr>
                         <tr>
                             <td><code>409</code></td>
@@ -12890,7 +12872,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>502</code></td>
                             <td><code>Ergani is not responding, try again later</code></td>
-                            <td>Ergani timed out or returned a server error. The card is stored as <code>failed</code>; resend it later.</td>
+                            <td>Ergani timed out or returned a server error. The card is stored with <code>status: failed</code>.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -12925,7 +12907,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <dt>reason</dt>
                             <dd><code>string</code> (optional)
                                 <span class="text-muted example"><strong>Allowed:</strong> 001, 002, 003</span>
-                                <p>Why the card is late. Required with <code>date</code>. <code>001</code> power /
+                                <p>The reason code of a late card. Required with <code>date</code>. <code>001</code> power /
                                     telecommunications problem, <code>002</code> problem in the employer's systems,
                                     <code>003</code> problem connecting to ERGANI.</p>
                             </dd>
@@ -13022,12 +13004,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <code class="uri">/api/ergani/submissions/{id}/resend</code>
                     </h4>
 
-                    <p>Resends a failed work card to Ergani as a late card (reason <code>002</code>), keeping its original date
-                        and time. On success the same submission becomes <code>submitted</code> with the new protocol.</p>
-                    <p>It is safe to retry: a submission that Ergani has already accepted is returned unchanged and is not sent
-                        again, and a second call made while the first is still running gets <code>409</code> instead of
-                        sending the card twice. When the resent card is a clock in and its clock out is already in Ergani,
-                        the two are joined into one event in <a href="#ergani-events-list-get">List Events</a>.</p>
+                    <p>Resends a failed work card to Ergani as a late card (reason <code>002</code>) with its original date
+                        and time. When Ergani accepts it, the submission becomes <code>submitted</code> with the new protocol.</p>
+                    <p>A submission already accepted by Ergani is returned unchanged and is not sent again. A resent clock in
+                        whose clock out is already in Ergani is joined with it into one event in
+                        <a href="#ergani-events-list-get">List Events</a>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13047,12 +13028,12 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>Only work cards (WRKCardSE) can be resent</code></td>
-                            <td>The failed submission is a schedule, leave or overtime document; resubmit it from the Workadu app.</td>
+                            <td>The submission is a schedule, leave or overtime document.</td>
                         </tr>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>Cancelled submissions cannot be resent</code></td>
-                            <td>The submission was cancelled in Ergani; submit a new work card instead.</td>
+                            <td>The submission is <code>cancelled</code>.</td>
                         </tr>
                         <tr>
                             <td><code>409</code></td>
@@ -13062,7 +13043,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>This work card has already been submitted</code></td>
-                            <td>Ergani has already accepted another card of this employee with the same flow, working day and time. Nothing is sent; <a href="#ergani-submissions-delete-delete">delete</a> the failed one.</td>
+                            <td>Ergani has already accepted another card of this employee with the same flow, working day and time. Nothing is sent.</td>
                         </tr>
                         <tr>
                             <td><code>409</code></td>
@@ -13182,13 +13163,12 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <code class="uri">/api/ergani/submissions/{id}/cancel</code>
                     </h4>
 
-                    <p>Cancels a submission in Ergani, by its protocol. Only submissions that Ergani accepted can be cancelled; a
-                        failed one was never registered in Ergani and can simply be <a href="#ergani-submissions-delete-delete">deleted</a>.</p>
-                    <p>After the cancellation the submission keeps its protocol and has <code>status: cancelled</code>; it can no
-                        longer be cancelled, resent, downloaded as PDF or deleted. Cancelling a work card also
-                        updates its day in <a href="#ergani-events-list-get">List Events</a>: cancelling a clock out turns the
-                        shift back into an <code>orphan_submission</code> of its clock in, and cancelling a clock in leaves its clock
-                        out as an <code>orphan_submission</code>.</p>
+                    <p>Cancels a submission in Ergani by its protocol. Only submissions accepted by Ergani can be cancelled;
+                        failed ones can be <a href="#ergani-submissions-delete-delete">deleted</a>.</p>
+                    <p>A cancelled submission keeps its protocol and has <code>status: cancelled</code>. It cannot be
+                        cancelled, resent, downloaded as PDF or deleted. In <a href="#ergani-events-list-get">List Events</a>,
+                        cancelling a clock out turns its shift into an <code>orphan_submission</code> of the clock in, and
+                        cancelling a clock in turns its clock out into an <code>orphan_submission</code>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13208,7 +13188,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>The submission was not accepted by Ergani</code></td>
-                            <td>The submission is <code>failed</code>, there is nothing to cancel in Ergani.</td>
+                            <td>The submission is <code>failed</code>.</td>
                         </tr>
                         <tr>
                             <td><code>409</code></td>
@@ -13307,11 +13287,10 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <code class="uri">/api/ergani/submissions/{id}/pdf</code>
                     </h4>
 
-                    <p>Downloads the official PDF of a submission from Ergani and returns it as <code>application/pdf</code>
-                        (<code>Content-Disposition: inline</code>) with the file name given by Ergani, which is the employer's
-                        AFM and the Ergani <code>code</code> of the submission (e.g. <code>999999999-58301277.pdf</code>). A
-                        name that is not plain ASCII is sent in <code>filename*</code>, with <code>ergani-submission-{id}.pdf</code>
-                        as the <code>filename</code> fallback.</p>
+                    <p>Returns the official Ergani PDF of a submission as <code>application/pdf</code>
+                        (<code>Content-Disposition: inline</code>). The file name is the employer's AFM and the Ergani
+                        <code>code</code> of the submission (e.g. <code>999999999-58301277.pdf</code>). A non-ASCII name is sent
+                        in <code>filename*</code>, with <code>ergani-submission-{id}.pdf</code> as <code>filename</code>.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13331,7 +13310,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>The submission was not accepted by Ergani</code></td>
-                            <td>The submission is <code>failed</code>, it has no Ergani document.</td>
+                            <td>The submission is <code>failed</code>.</td>
                         </tr>
                         <tr>
                             <td><code>409</code></td>
@@ -13437,9 +13416,8 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <code class="uri">/api/ergani/submissions/{id}</code>
                     </h4>
 
-                    <p>Deletes a <code>failed</code> submission from Workadu. Nothing is changed in Ergani. Submissions that
-                        Ergani accepted cannot be deleted, and neither can <code>cancelled</code> ones: they keep the record of
-                        what was filed in Ergani.</p>
+                    <p>Deletes a <code>failed</code> submission from Workadu. Nothing changes in Ergani. <code>submitted</code>
+                        and <code>cancelled</code> submissions cannot be deleted.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -13557,16 +13535,14 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <code class="uri">/api/ergani/employees/sync</code>
                     </h4>
 
-                    <p>Reads the employees registered in Ergani for your company and imports them into Workadu &mdash; the same
-                        as <strong>Sync from Ergani</strong> on the employees calendar. No request body is needed.</p>
+                    <p>Imports the employees registered in Ergani for your company, like <strong>Sync from Ergani</strong> on
+                        the employees calendar. The request has no body.</p>
                     <ul>
-                        <li>An employee whose AFM is not in Workadu yet is created, as long as your plan's employee limit allows
-                            it.</li>
-                        <li>An employee who already exists (same AFM) is updated: name, branch, start date, weekly days and hours,
-                            break, flexible hours and whether their working time is kept digitally in Ergani.</li>
-                        <li>Employees whose employment in Ergani has already ended are skipped.</li>
+                        <li>An employee with a new AFM is created, up to the employee limit of your plan.</li>
+                        <li>An employee with an existing AFM is updated: name, branch, start date, weekly days and hours, break,
+                            flexible hours and digital working time in Ergani.</li>
+                        <li>Employees whose employment in Ergani has ended are skipped.</li>
                     </ul>
-                    <p>The new employees appear in <a href="#ergani-employees-list-get">List Employees</a>.</p>
 
                     <p><strong>Response fields</strong></p>
                     <table>
@@ -13580,7 +13556,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tbody>
                         <tr><td><code>created</code></td><td>number</td><td>Employees created in Workadu.</td></tr>
                         <tr><td><code>updated</code></td><td>number</td><td>Existing employees updated from Ergani.</td></tr>
-                        <tr><td><code>skipped_plan_limit</code></td><td>number</td><td>New employees not created because the plan's employee limit was reached.</td></tr>
+                        <tr><td><code>skipped_plan_limit</code></td><td>number</td><td>New employees not created because of the plan's employee limit.</td></tr>
                         <tr><td><code>total</code></td><td>number</td><td>Employees Ergani returned, including the skipped ones.</td></tr>
                         </tbody>
                     </table>
@@ -13603,7 +13579,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>A sync from Ergani is already running for this company</code></td>
-                            <td>Another employee or card submission sync of the company is running. Retry after it finishes.</td>
+                            <td>Another sync from Ergani of the company is running.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -13613,7 +13589,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tr>
                             <td><code>502</code></td>
                             <td><code>Ergani is not responding, try again later</code></td>
-                            <td>Ergani timed out or returned a server error. Nothing was imported; run the sync again later.</td>
+                            <td>Ergani timed out or returned a server error. Nothing is imported.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -13698,21 +13674,15 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <code class="uri">/api/ergani/events/sync</code>
                     </h4>
 
-                    <p>Reads from Ergani, for every day of the period, the real working time (card submissions) and the declared
-                        work schedule of your employees and imports them as events &mdash; the same as <strong>Sync from
-                        Ergani</strong> on the employees calendar. The company and every branch with an Ergani installation
-                        number are read.</p>
+                    <p>Imports as events the real working time (card submissions) and the declared work schedule that Ergani
+                        has for each day of the period, like <strong>Sync from Ergani</strong> on the employees calendar. The
+                        company and every branch with an Ergani installation number are imported.</p>
                     <ul>
-                        <li>Each Ergani record becomes an event of the employee with the same AFM; records of an AFM that is not
-                            an employee in Workadu are ignored (run <a href="#ergani-employees-sync-post">Sync Employees</a>
-                            first).</li>
-                        <li>An event with the same employee, start and end that already exists is not created again, so the same
-                            period can be synced more than once.</li>
-                        <li>Ergani only provides closed months: days after the end of last month are skipped and counted in
-                            <code>skipped_current_month</code>.</li>
+                        <li>A record is imported for the employee with the same AFM. Records of other AFMs are skipped.</li>
+                        <li>An event with the same employee, start and end is not created twice.</li>
+                        <li>Days after the end of last month are skipped and counted in <code>skipped_current_month</code>.</li>
                     </ul>
-                    <p>The imported events appear in <a href="#ergani-events-list-get">List Events</a>. The call reads Ergani
-                        twice per day and branch, so a long period takes a while to answer.</p>
+                    <p>The imported events are returned by <a href="#ergani-events-list-get">List Events</a>.</p>
 
                     <p><strong>Response fields</strong></p>
                     <table>
@@ -13726,7 +13696,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tbody>
                         <tr><td><code>real_working</code></td><td>number</td><td>Events created from the real working time (card submissions).</td></tr>
                         <tr><td><code>declared</code></td><td>number</td><td>Events created from the declared work schedule.</td></tr>
-                        <tr><td><code>skipped_current_month</code></td><td>number</td><td>Days of the period not read because they are after the end of last month.</td></tr>
+                        <tr><td><code>skipped_current_month</code></td><td>number</td><td>Days of the period after the end of last month.</td></tr>
                         </tbody>
                     </table>
 
@@ -13753,7 +13723,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tr>
                             <td><code>409</code></td>
                             <td><code>A sync from Ergani is already running for this company</code></td>
-                            <td>Another employee or card submission sync of the company is running. Retry after it finishes.</td>
+                            <td>Another sync from Ergani of the company is running.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -13763,7 +13733,7 @@ Content-Disposition: inline; filename=999999999-58301277.pdf</code></pre>
                         <tr>
                             <td><code>502</code></td>
                             <td><code>Ergani is not responding, try again later</code></td>
-                            <td>Ergani timed out or returned a server error. The events imported before that are kept; run the sync again, nothing is duplicated.</td>
+                            <td>Ergani timed out or returned a server error. The events imported before the error are kept.</td>
                         </tr>
                         </tbody>
                     </table>
