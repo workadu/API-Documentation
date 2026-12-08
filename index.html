@@ -11712,7 +11712,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         </tr>
                         <tr>
                             <td>GET</td>
-                            <td>/api/ergani/cards</td>
+                            <td>/api/ergani/submissions</td>
                             <td>List Ergani submissions (newest first)</td>
                         </tr>
                         <tr>
@@ -11798,10 +11798,10 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <h4>Errors</h4>
                     <p>Errors have the standard shape <code>{"message": "...", "status_code": 4xx}</code>; validation errors
                         (<code>422</code>) also contain an <code>errors</code> object with the messages per field. When Ergani itself
-                        rejects a request the response is <code>422</code> with Ergani's message and, under <code>data</code>, the
-                        submission as it was stored. When Ergani does not respond (timeout or server error) the response is
-                        <code>502</code> with the same shape; the failed work card is still stored, so you can
-                        <a href="#ergani-submissions-resend-post">resend</a> it later.</p>
+                        rejects a request the response is <code>422</code> with Ergani's message. When Ergani does not respond
+                        (timeout or server error) the response is <code>502</code>. In both cases a failed work card is still
+                        stored with <code>status: failed</code>; find it with <a href="#ergani-submissions-list-get">List Submissions</a>
+                        (<code>status=failed</code>) and <a href="#ergani-submissions-resend-post">resend</a> it.</p>
                 </section>
             </div>
 
@@ -11992,7 +11992,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
             <div class="right">
                 <div class="definition">
                     <span class="method get">GET</span>
-                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/cards</span>
+                    <span class="uri"><span class="hostname">https://app.workadu.com</span>/api/ergani/submissions</span>
                 </div>
 
                 <div class="tabs">
@@ -12005,7 +12005,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <div class="tab">
                         <div>
                             <div class="inner"><h5>Body</h5>
-                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/cards?limit=2"</span> \
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/submissions?limit=2"</span> \
 <span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
 <span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
                             </div>
@@ -12074,7 +12074,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <div class="tab">
                         <div>
                             <div class="inner"><h5>Body</h5>
-                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/cards?employee_id=815&amp;status=failed&amp;reference_date_from=2026-11-01&amp;reference_date_to=2026-11-30"</span> \
+                                <pre><code><span class="hljs-built_in">curl</span> <span class="hljs-string">"https://app.workadu.com/api/ergani/submissions?employee_id=815&amp;status=failed&amp;reference_date_from=2026-11-01&amp;reference_date_to=2026-11-30"</span> \
 <span class="hljs-attribute">-H</span> <span class="hljs-string">"Accept: application/vnd.rengine.v2+json"</span> \
 <span class="hljs-attribute">-u</span> <span class="hljs-string">wk_abcd123123abcd1234:</span></code></pre>
                             </div>
@@ -12144,13 +12144,16 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                     <h4 class="action-heading">
                         <div class="name">List Submissions</div>
                         <a class="method get" href="#ergani-submissions-list-get">GET</a>
-                        <code class="uri">/api/ergani/cards</code>
+                        <code class="uri">/api/ergani/submissions</code>
                     </h4>
 
                     <p>Lists the Ergani submissions of your company, newest first, with
                         <a href="#ergani">cursor pagination</a>. All filters are optional and can be combined. The list does not
                         include the <code>payload</code>; use <a href="#ergani-submissions-get-specific-get">Get specific Submission</a>
                         for it.</p>
+
+                    <p>This is the only Ergani endpoint an API user with the Operator role can call; an operator sees only the
+                        submissions they filed themselves.</p>
 
                     <p><strong>Error codes</strong></p>
                     <table>
@@ -12166,11 +12169,6 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td><code>403</code></td>
                             <td><code>Ergani integration is required for this endpoint</code></td>
                             <td>The Ergani integration is not enabled for the company.</td>
-                        </tr>
-                        <tr>
-                            <td><code>403</code></td>
-                            <td><code>Operators cannot use the Ergani endpoints</code></td>
-                            <td>The API user has the Operator role.</td>
                         </tr>
                         <tr>
                             <td><code>422</code></td>
@@ -12718,24 +12716,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                     <div class="inner"><h5>Body</h5>
                                         <pre><code>{
   "<span class="hljs-attribute">message</span>": <span class="hljs-string">"Δεν βρέθηκε εργαζόμενος με ΑΦΜ 123456789"</span>,
-  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>,
-  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
-    "<span class="hljs-attribute">id</span>": <span class="hljs-number">40131</span>,
-    "<span class="hljs-attribute">employee</span>": <span class="hljs-value">{
-      "<span class="hljs-attribute">id</span>": <span class="hljs-number">812</span>,
-      "<span class="hljs-attribute">fullname</span>": <span class="hljs-string">"Papadopoulos Maria"</span>
-    }</span>,
-    "<span class="hljs-attribute">type</span>": <span class="hljs-string">"WRKCardSE"</span>,
-    "<span class="hljs-attribute">flow</span>": <span class="hljs-string">"in"</span>,
-    "<span class="hljs-attribute">status</span>": <span class="hljs-string">"failed"</span>,
-    "<span class="hljs-attribute">protocol</span>": <span class="hljs-literal">null</span>,
-    "<span class="hljs-attribute">code</span>": <span class="hljs-literal">null</span>,
-    "<span class="hljs-attribute">reference_date</span>": <span class="hljs-string">"2026-12-01"</span>,
-    "<span class="hljs-attribute">reference_time</span>": <span class="hljs-string">"08:59:02"</span>,
-    "<span class="hljs-attribute">submit_date</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>,
-    "<span class="hljs-attribute">event_id</span>": <span class="hljs-literal">null</span>,
-    "<span class="hljs-attribute">created_at</span>": <span class="hljs-string">"2026-12-01 08:59:03"</span>
-  }</span>
+  "<span class="hljs-attribute">status_code</span>": <span class="hljs-number">422</span>
 }</code></pre>
                                     </div>
                                 </div>
@@ -12832,8 +12813,8 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <code>time</code> and <code>reason</code>.</li>
                     </ul>
 
-                    <p>If Ergani rejects the card, the attempt is still stored with <code>status: failed</code> and returned under
-                        <code>data</code> together with Ergani's message, so you can fix the cause and
+                    <p>If Ergani rejects the card, the response carries Ergani's message and the attempt is still stored with
+                        <code>status: failed</code>, so you can fix the cause and
                         <a href="#ergani-submissions-resend-post">resend</a> it.</p>
 
                     <p><strong>Reason codes</strong></p>
@@ -12879,12 +12860,12 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>422</code></td>
                             <td>Ergani's message</td>
-                            <td>Ergani rejected the card. <code>data</code> holds the stored submission with <code>status: failed</code>.</td>
+                            <td>Ergani rejected the card. It is stored with <code>status: failed</code>.</td>
                         </tr>
                         <tr>
                             <td><code>502</code></td>
                             <td><code>Ergani is not responding, try again later</code></td>
-                            <td>Ergani timed out or returned a server error. The card is stored as <code>failed</code> under <code>data</code>; resend it later.</td>
+                            <td>Ergani timed out or returned a server error. The card is stored as <code>failed</code>; resend it later.</td>
                         </tr>
                         </tbody>
                     </table>
@@ -13054,7 +13035,7 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                         <tr>
                             <td><code>422</code></td>
                             <td>Ergani's message, or <code>Ergani did not return a protocol for the work card</code></td>
-                            <td>Ergani rejected the card again. <code>data</code> holds the submission, still <code>failed</code>.</td>
+                            <td>Ergani rejected the card again. The submission stays <code>failed</code>.</td>
                         </tr>
                         <tr>
                             <td><code>502</code></td>
