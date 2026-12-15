@@ -115,6 +115,16 @@
                                 class="fa fa-arrow-down"></i></span>Get a specific Customer</a></li>
                         <li><a href="#customers-update-a-customer-patch"><span class="badge patch"><i
                                 class="fa fa-pencil"></i></span>Update a Customer</a></li>
+                        <li><a href="#customers-list-customer-branches-get"><span class="badge get"><i
+                                class="fa fa-arrow-down"></i></span>List Customer branches</a></li>
+                        <li><a href="#customers-get-a-customer-branch-get"><span class="badge get"><i
+                                class="fa fa-arrow-down"></i></span>Get a Customer branch</a></li>
+                        <li><a href="#customers-create-a-customer-branch-post"><span class="badge post"><i
+                                class="fa fa-plus"></i></span>Create a Customer branch</a></li>
+                        <li><a href="#customers-update-a-customer-branch-put"><span class="badge put"><i
+                                class="fa fa-pencil"></i></span>Update a Customer branch</a></li>
+                        <li><a href="#customers-delete-a-customer-branch-delete"><span class="badge delete"><i
+                                class="fa fa-times"></i></span>Delete a Customer branch</a></li>
                     </ul>
                 </div>
             </div>
@@ -3777,6 +3787,31 @@
                             <td>/api/customers/{customer_id}</td>
                             <td>Update customer’s details.</td>
                         </tr>
+                        <tr>
+                            <td>GET</td>
+                            <td>/api/customers/{customer_id}/branches</td>
+                            <td>List the branches of a customer</td>
+                        </tr>
+                        <tr>
+                            <td>GET</td>
+                            <td>/api/customers/{customer_id}/branches/{branch_id}</td>
+                            <td>Get a branch of a customer</td>
+                        </tr>
+                        <tr>
+                            <td>POST</td>
+                            <td>/api/customers/{customer_id}/branches</td>
+                            <td>Add a branch to a customer</td>
+                        </tr>
+                        <tr>
+                            <td>PUT</td>
+                            <td>/api/customers/{customer_id}/branches/{branch_id}</td>
+                            <td>Update a branch of a customer</td>
+                        </tr>
+                        <tr>
+                            <td>DELETE</td>
+                            <td>/api/customers/{customer_id}/branches/{branch_id}</td>
+                            <td>Delete a branch of a customer</td>
+                        </tr>
                         </tbody>
                     </table>
                 </section>
@@ -4207,6 +4242,581 @@
                             </dd>
                         </dl>
                     </div><!--if action.schema.length--><!--    h5 Schema//   pre: code
+  //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
+  // div(style="height: 1px;")
+--></div>
+            </div>
+            <hr class="split">
+            <div class="middle">
+                <div class="resource" id="customers-list-customer-branches"><h3 class="resource-heading">List Customer branches
+                    <a class="permalink" href="#customers-list-customer-branches">&para;</a></h3></div>
+            </div>
+            <div class="right">
+                <div class="definition"><span class="method get">GET</span>&nbsp;<span class="uri"><span
+                        class="hostname">https://app.workadu.com</span>/api/customers/<span class="hljs-attribute" title="customer_id">32161</span>/branches</span>
+                </div>
+                <div class="tabs">
+                    <div class="tabs">
+                        <div class="example-names"><span>Responses</span><span class="tab-button">200</span></div>
+                        <div class="tab">
+                            <div>
+                                <div class="inner"><h5>Body</h5>
+                                    <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">5</span></span>,
+      "<span class="hljs-attribute">customer_id</span>": <span class="hljs-value"><span class="hljs-number">32161</span></span>,
+      "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Project Marousi"</span></span>,
+      "<span class="hljs-attribute">address</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280, 15124, Marousi, Attica, GR"</span></span>,
+      "<span class="hljs-attribute">street</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280"</span></span>,
+      "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15124"</span></span>,
+      "<span class="hljs-attribute">city</span>": <span class="hljs-value"><span class="hljs-string">"Marousi"</span></span>,
+      "<span class="hljs-attribute">county</span>": <span class="hljs-value"><span class="hljs-string">"Attica"</span></span>,
+      "<span class="hljs-attribute">country</span>": <span class="hljs-value"><span class="hljs-string">"GR"</span></span>,
+      "<span class="hljs-attribute">phone</span>": <span class="hljs-value"><span class="hljs-string">"2101234567"</span></span>,
+      "<span class="hljs-attribute">tax_installation_number</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+      "<span class="hljs-attribute">default_branch</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>
+    }
+  ]</span>
+}</code></pre>
+                                    <div style="height: 1px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <div class="action get" id="customers-list-customer-branches-get">
+                    <h4 class="action-heading">
+                        <div class="name">List Customer branches</div>
+                        <a class="method get" href="#customers-list-customer-branches-get">GET</a><code class="uri">/api/customers/{customer_id}/branches</code>
+                    </h4>
+                    <p>A customer branch is an address of the customer other than its main address, for example a construction site. Use its id as <code>customer_branch_id</code>, <code>sender_branch_id</code> or <code>recipient_branch_id</code> on an invoice to set the loading or delivery address of a delivery note.</p>
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [Customer] 32161</code></td>
+                            <td>The customer or the branch does not exist in your company.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>customer_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>32161</span></span>
+                                <p>The id of the customer.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--if action.schema.length--><!--    h5 Schema//   pre: code
+  //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
+  // div(style="height: 1px;")
+--></div>
+            </div>
+            <hr class="split">
+            <div class="middle">
+                <div class="resource" id="customers-get-a-customer-branch"><h3 class="resource-heading">Get a Customer branch
+                    <a class="permalink" href="#customers-get-a-customer-branch">&para;</a></h3></div>
+            </div>
+            <div class="right">
+                <div class="definition"><span class="method get">GET</span>&nbsp;<span class="uri"><span
+                        class="hostname">https://app.workadu.com</span>/api/customers/<span class="hljs-attribute" title="customer_id">32161</span>/branches/<span class="hljs-attribute" title="branch_id">5</span></span>
+                </div>
+                <div class="tabs">
+                    <div class="tabs">
+                        <div class="example-names"><span>Responses</span><span class="tab-button">200</span></div>
+                        <div class="tab">
+                            <div>
+                                <div class="inner"><h5>Body</h5>
+                                    <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">5</span></span>,
+    "<span class="hljs-attribute">customer_id</span>": <span class="hljs-value"><span class="hljs-number">32161</span></span>,
+    "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Project Marousi"</span></span>,
+    "<span class="hljs-attribute">address</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280, 15124, Marousi, Attica, GR"</span></span>,
+    "<span class="hljs-attribute">street</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280"</span></span>,
+    "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15124"</span></span>,
+    "<span class="hljs-attribute">city</span>": <span class="hljs-value"><span class="hljs-string">"Marousi"</span></span>,
+    "<span class="hljs-attribute">county</span>": <span class="hljs-value"><span class="hljs-string">"Attica"</span></span>,
+    "<span class="hljs-attribute">country</span>": <span class="hljs-value"><span class="hljs-string">"GR"</span></span>,
+    "<span class="hljs-attribute">phone</span>": <span class="hljs-value"><span class="hljs-string">"2101234567"</span></span>,
+    "<span class="hljs-attribute">tax_installation_number</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+    "<span class="hljs-attribute">default_branch</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>
+  }</span>
+}</code></pre>
+                                    <div style="height: 1px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <div class="action get" id="customers-get-a-customer-branch-get">
+                    <h4 class="action-heading">
+                        <div class="name">Get a Customer branch</div>
+                        <a class="method get" href="#customers-get-a-customer-branch-get">GET</a><code class="uri">/api/customers/{customer_id}/branches/{branch_id}</code>
+                    </h4>
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [Customer] 32161</code></td>
+                            <td>The customer or the branch does not exist in your company.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>customer_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>32161</span></span>
+                                <p>The id of the customer.</p>
+                            </dd>
+                            <dt>branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>5</span></span>
+                                <p>The id of the branch.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--if action.schema.length--><!--    h5 Schema//   pre: code
+  //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
+  // div(style="height: 1px;")
+--></div>
+            </div>
+            <hr class="split">
+            <div class="middle">
+                <div class="resource" id="customers-create-a-customer-branch"><h3 class="resource-heading">Create a Customer branch
+                    <a class="permalink" href="#customers-create-a-customer-branch">&para;</a></h3></div>
+            </div>
+            <div class="right">
+                <div class="definition"><span class="method post">POST</span>&nbsp;<span class="uri"><span
+                        class="hostname">https://app.workadu.com</span>/api/customers/<span class="hljs-attribute" title="customer_id">32161</span>/branches</span>
+                </div>
+                <div class="tabs">
+                    <div class="example-names"><span>Requests</span><span class="tab-button">example 1</span></div>
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code>{
+  "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Project Marousi"</span></span>,
+  "<span class="hljs-attribute">street</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280"</span></span>,
+  "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15124"</span></span>,
+  "<span class="hljs-attribute">city</span>": <span class="hljs-value"><span class="hljs-string">"Marousi"</span></span>,
+  "<span class="hljs-attribute">county</span>": <span class="hljs-value"><span class="hljs-string">"Attica"</span></span>,
+  "<span class="hljs-attribute">country</span>": <span class="hljs-value"><span class="hljs-string">"GR"</span></span>,
+  "<span class="hljs-attribute">phone</span>": <span class="hljs-value"><span class="hljs-string">"2101234567"</span></span>
+}</code></pre>
+                                <div style="height: 1px;"></div>
+                            </div>
+                        </div>
+                        <div class="tabs">
+                            <div class="example-names"><span>Responses</span><span class="tab-button">200</span></div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">5</span></span>,
+    "<span class="hljs-attribute">customer_id</span>": <span class="hljs-value"><span class="hljs-number">32161</span></span>,
+    "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Project Marousi"</span></span>,
+    "<span class="hljs-attribute">address</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280, 15124, Marousi, Attica, GR"</span></span>,
+    "<span class="hljs-attribute">street</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280"</span></span>,
+    "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15124"</span></span>,
+    "<span class="hljs-attribute">city</span>": <span class="hljs-value"><span class="hljs-string">"Marousi"</span></span>,
+    "<span class="hljs-attribute">county</span>": <span class="hljs-value"><span class="hljs-string">"Attica"</span></span>,
+    "<span class="hljs-attribute">country</span>": <span class="hljs-value"><span class="hljs-string">"GR"</span></span>,
+    "<span class="hljs-attribute">phone</span>": <span class="hljs-value"><span class="hljs-string">"2101234567"</span></span>,
+    "<span class="hljs-attribute">tax_installation_number</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+    "<span class="hljs-attribute">default_branch</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>
+  }</span>
+}</code></pre>
+                                        <div style="height: 1px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <div class="action post" id="customers-create-a-customer-branch-post">
+                    <h4 class="action-heading">
+                        <div class="name">Create a Customer branch</div>
+                        <a class="method post" href="#customers-create-a-customer-branch-post">POST</a><code class="uri">/api/customers/{customer_id}/branches</code>
+                    </h4>
+                    <p>A customer branch is an address of the customer other than its main address, for example a construction site. Use its id as <code>customer_branch_id</code>, <code>sender_branch_id</code> or <code>recipient_branch_id</code> on an invoice to set the loading or delivery address of a delivery note.</p>
+                    <p>The address is stored as one text in the format <code>street, postal_code, city, county, country</code>, the same as the app, and is returned both as <code>address</code> and split into its parts. Fill in at least the street, postal code and city, so the address can be sent to myDATA.</p>
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [Customer] 32161</code></td>
+                            <td>The customer or the branch does not exist in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>A required field is missing or a value is not valid. The response lists the errors per field.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>customer_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>32161</span></span>
+                                <p>The id of the customer.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="title"><strong>Body Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>name</dt>
+                            <dd><code>string</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Project Marousi</span></span>
+                                <p>Name of the branch, e.g. the project name. Maximum 100 characters.</p>
+                            </dd>
+                            <dt>street</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Kifisias Avenue 280</span></span>
+                                <p>Street and number. Maximum 150 characters. Required unless <code>address</code> is sent.</p>
+                            </dd>
+                            <dt>postal_code</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>15124</span></span>
+                                <p>Postal code. Maximum 20 characters.</p>
+                            </dd>
+                            <dt>city</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Marousi</span></span>
+                                <p>City. Maximum 60 characters.</p>
+                            </dd>
+                            <dt>county</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Attica</span></span>
+                                <p>County / region. Maximum 60 characters.</p>
+                            </dd>
+                            <dt>country</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>GR</span></span>
+                                <p>Country code (ISO 3166-1 alpha-2). Maximum 3 characters.</p>
+                            </dd>
+                            <dt>address</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <p>The whole address as one text, instead of the separate fields. Ignored when any of <code>street</code>, <code>postal_code</code>, <code>city</code>, <code>county</code>, <code>country</code> is sent. Maximum 255 characters.</p>
+                            </dd>
+                            <dt>phone</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>2101234567</span></span>
+                                <p>Phone of the branch.</p>
+                            </dd>
+                            <dt>tax_installation_number</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>0</span></span>
+                                <p>The installation number of the branch in the tax registry (TAXISnet). Fill it in only when the branch is a registered installation of the customer. When empty or <code>0</code>, invoices are declared to myDATA at the customer's head office.</p>
+                            </dd>
+                            <dt>default_branch</dt>
+                            <dd><code>boolean</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>false</span></span>
+                                <p>Make this the default branch of the customer. Only one branch of a customer can be the default.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--if action.schema.length--><!--    h5 Schema//   pre: code
+  //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
+  // div(style="height: 1px;")
+--></div>
+            </div>
+            <hr class="split">
+            <div class="middle">
+                <div class="resource" id="customers-update-a-customer-branch"><h3 class="resource-heading">Update a Customer branch
+                    <a class="permalink" href="#customers-update-a-customer-branch">&para;</a></h3></div>
+            </div>
+            <div class="right">
+                <div class="definition"><span class="method put">PUT</span>&nbsp;<span class="uri"><span
+                        class="hostname">https://app.workadu.com</span>/api/customers/<span class="hljs-attribute" title="customer_id">32161</span>/branches/<span class="hljs-attribute" title="branch_id">5</span></span>
+                </div>
+                <div class="tabs">
+                    <div class="example-names"><span>Requests</span><span class="tab-button">example 1</span></div>
+                    <div class="tab">
+                        <div>
+                            <div class="inner"><h5>Body</h5>
+                                <pre><code>{
+  "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15125"</span></span>,
+  "<span class="hljs-attribute">tax_installation_number</span>": <span class="hljs-value"><span class="hljs-number">3</span></span>
+}</code></pre>
+                                <div style="height: 1px;"></div>
+                            </div>
+                        </div>
+                        <div class="tabs">
+                            <div class="example-names"><span>Responses</span><span class="tab-button">200</span></div>
+                            <div class="tab">
+                                <div>
+                                    <div class="inner"><h5>Body</h5>
+                                        <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">5</span></span>,
+    "<span class="hljs-attribute">customer_id</span>": <span class="hljs-value"><span class="hljs-number">32161</span></span>,
+    "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Project Marousi"</span></span>,
+    "<span class="hljs-attribute">address</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280, 15125, Marousi, Attica, GR"</span></span>,
+    "<span class="hljs-attribute">street</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280"</span></span>,
+    "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15125"</span></span>,
+    "<span class="hljs-attribute">city</span>": <span class="hljs-value"><span class="hljs-string">"Marousi"</span></span>,
+    "<span class="hljs-attribute">county</span>": <span class="hljs-value"><span class="hljs-string">"Attica"</span></span>,
+    "<span class="hljs-attribute">country</span>": <span class="hljs-value"><span class="hljs-string">"GR"</span></span>,
+    "<span class="hljs-attribute">phone</span>": <span class="hljs-value"><span class="hljs-string">"2101234567"</span></span>,
+    "<span class="hljs-attribute">tax_installation_number</span>": <span class="hljs-value"><span class="hljs-number">3</span></span>,
+    "<span class="hljs-attribute">default_branch</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>
+  }</span>
+}</code></pre>
+                                        <div style="height: 1px;"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <div class="action put" id="customers-update-a-customer-branch-put">
+                    <h4 class="action-heading">
+                        <div class="name">Update a Customer branch</div>
+                        <a class="method put" href="#customers-update-a-customer-branch-put">PUT</a><code class="uri">/api/customers/{customer_id}/branches/{branch_id}</code>
+                    </h4>
+                    <p>Send only the fields to change. Address fields that are not sent keep their current value.</p>
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [Customer] 32161</code></td>
+                            <td>The customer or the branch does not exist in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The given data was invalid.</code></td>
+                            <td>A value is not valid. The response lists the errors per field.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>customer_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>32161</span></span>
+                                <p>The id of the customer.</p>
+                            </dd>
+                            <dt>branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>5</span></span>
+                                <p>The id of the branch.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <div class="title"><strong>Body Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>name</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Project Marousi</span></span>
+                                <p>Name of the branch, e.g. the project name. Maximum 100 characters.</p>
+                            </dd>
+                            <dt>street</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Kifisias Avenue 280</span></span>
+                                <p>Street and number. Maximum 150 characters.</p>
+                            </dd>
+                            <dt>postal_code</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>15124</span></span>
+                                <p>Postal code. Maximum 20 characters.</p>
+                            </dd>
+                            <dt>city</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Marousi</span></span>
+                                <p>City. Maximum 60 characters.</p>
+                            </dd>
+                            <dt>county</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>Attica</span></span>
+                                <p>County / region. Maximum 60 characters.</p>
+                            </dd>
+                            <dt>country</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>GR</span></span>
+                                <p>Country code (ISO 3166-1 alpha-2). Maximum 3 characters.</p>
+                            </dd>
+                            <dt>address</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <p>The whole address as one text, instead of the separate fields. Ignored when any of <code>street</code>, <code>postal_code</code>, <code>city</code>, <code>county</code>, <code>country</code> is sent. Maximum 255 characters.</p>
+                            </dd>
+                            <dt>phone</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>2101234567</span></span>
+                                <p>Phone of the branch.</p>
+                            </dd>
+                            <dt>tax_installation_number</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>0</span></span>
+                                <p>The installation number of the branch in the tax registry (TAXISnet). Fill it in only when the branch is a registered installation of the customer. When empty or <code>0</code>, invoices are declared to myDATA at the customer's head office.</p>
+                            </dd>
+                            <dt>default_branch</dt>
+                            <dd><code>boolean</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>false</span></span>
+                                <p>Make this the default branch of the customer. Only one branch of a customer can be the default.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--if action.schema.length--><!--    h5 Schema//   pre: code
+  //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
+  // div(style="height: 1px;")
+--></div>
+            </div>
+            <hr class="split">
+            <div class="middle">
+                <div class="resource" id="customers-delete-a-customer-branch"><h3 class="resource-heading">Delete a Customer branch
+                    <a class="permalink" href="#customers-delete-a-customer-branch">&para;</a></h3></div>
+            </div>
+            <div class="right">
+                <div class="definition"><span class="method delete">DELETE</span>&nbsp;<span class="uri"><span
+                        class="hostname">https://app.workadu.com</span>/api/customers/<span class="hljs-attribute" title="customer_id">32161</span>/branches/<span class="hljs-attribute" title="branch_id">5</span></span>
+                </div>
+                <div class="tabs">
+                    <div class="tabs">
+                        <div class="example-names"><span>Responses</span><span class="tab-button">200</span></div>
+                        <div class="tab">
+                            <div>
+                                <div class="inner"><h5>Body</h5>
+                                    <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">{
+    "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">5</span></span>,
+    "<span class="hljs-attribute">customer_id</span>": <span class="hljs-value"><span class="hljs-number">32161</span></span>,
+    "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Project Marousi"</span></span>,
+    "<span class="hljs-attribute">address</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280, 15124, Marousi, Attica, GR"</span></span>,
+    "<span class="hljs-attribute">street</span>": <span class="hljs-value"><span class="hljs-string">"Kifisias Avenue 280"</span></span>,
+    "<span class="hljs-attribute">postal_code</span>": <span class="hljs-value"><span class="hljs-string">"15124"</span></span>,
+    "<span class="hljs-attribute">city</span>": <span class="hljs-value"><span class="hljs-string">"Marousi"</span></span>,
+    "<span class="hljs-attribute">county</span>": <span class="hljs-value"><span class="hljs-string">"Attica"</span></span>,
+    "<span class="hljs-attribute">country</span>": <span class="hljs-value"><span class="hljs-string">"GR"</span></span>,
+    "<span class="hljs-attribute">phone</span>": <span class="hljs-value"><span class="hljs-string">"2101234567"</span></span>,
+    "<span class="hljs-attribute">tax_installation_number</span>": <span class="hljs-value"><span class="hljs-number">0</span></span>,
+    "<span class="hljs-attribute">default_branch</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>
+  }</span>
+}</code></pre>
+                                    <div style="height: 1px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <div class="action delete" id="customers-delete-a-customer-branch-delete">
+                    <h4 class="action-heading">
+                        <div class="name">Delete a Customer branch</div>
+                        <a class="method delete" href="#customers-delete-a-customer-branch-delete">DELETE</a><code class="uri">/api/customers/{customer_id}/branches/{branch_id}</code>
+                    </h4>
+                    <p>Returns the deleted branch.</p>
+                    <p><strong>Error codes</strong></p>
+                    <table>
+                        <thead>
+                        <tr>
+                            <th>HTTP status</th>
+                            <th>Code</th>
+                            <th>Description</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>404</code></td>
+                            <td><code>No query results for model [Customer] 32161</code></td>
+                            <td>The customer or the branch does not exist in your company.</td>
+                        </tr>
+                        <tr>
+                            <td><code>400</code></td>
+                            <td><code>Cannot delete current branch because it is used in existing documents</code></td>
+                            <td>The branch is used by invoices or payments, or has open asset movements.</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <div class="title"><strong>URI Parameters</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>customer_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>32161</span></span>
+                                <p>The id of the customer.</p>
+                            </dd>
+                            <dt>branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span class="required">(required)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>5</span></span>
+                                <p>The id of the branch.</p>
+                            </dd>
+                        </dl>
+                    </div>
+                    <!--if action.schema.length--><!--    h5 Schema//   pre: code
   //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
   // div(style="height: 1px;")
 --></div>
@@ -4973,6 +5583,31 @@
                                     class="text-muted example"><strong>Example:&nbsp;</strong><span>0000.E00000.0000</span></span>
                                 <p>Assigning authority code. Required in B2G cases.</p>
                             </dd>
+                            <dt>transporter_vehicle</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>ΧΕΧ 8664</span></span>
+                                <p>Vehicle plate number. Used in delivery notes and sent to myDATA as <code>vehicleNumber</code>. Leading and trailing spaces are removed. Maximum 150 characters.</p>
+                            </dd>
+                            <dt>customer_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>5</span></span>
+                                <p>ID of a branch of the customer (see <a href="#customers-list-customer-branches-get">Customer branches</a>). myDATA receives the branch's <code>tax_installation_number</code> as the customer's installation, or <code>0</code> (head office) when the branch has none. In a delivery note whose recipient is the customer, this branch is also the delivery address. Branch IDs must be positive integers and belong to the customer they are used for, otherwise the API returns <code>422</code>.</p>
+                            </dd>
+                            <dt>sender_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>6</span></span>
+                                <p>ID of a branch of the sender customer. Gives the loading address of a delivery note. Requires <code>sender_id</code>. For a branch of your own company use <code>branch_id</code>.</p>
+                            </dd>
+                            <dt>recipient_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>7</span></span>
+                                <p>ID of a branch of the recipient customer (<code>recipient_id</code>). Gives the delivery address of a delivery note. When the recipient is the customer, the delivery branch is <code>customer_branch_id</code>: a different <code>recipient_branch_id</code> returns <code>422</code>.</p>
+                            </dd>
+                            <dt>correlated_marks</dt>
+                            <dd><code>array</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>["400001977818946"]</span></span>
+                                <p>MARKs of documents that are not in Workadu, for example the supplier's document of a 10.1 Quantity receipt note, so the document does not have to be imported first. An array of MARKs or a comma separated string. Duplicates are removed and a value that is not a number returns <code>422</code>. Sent to myDATA as <code>correlatedInvoices</code> (types 1.6, 2.4, 5.1, 9.1, 10.1) or <code>multipleConnectedMarks</code> (other types), together with the MARK of <code>related_invoice_id</code>. myDATA accepts a single correlated document on a 10.1. Returned in the response as <code>correlated_marks</code>.</p>
+                            </dd>
                         </dl>
                     </div><!--if action.schema.length--><!--    h5 Schema//   pre: code
   //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
@@ -5204,6 +5839,31 @@
                             <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
                                     class="text-muted example"><strong>Example:&nbsp;</strong><span>'footer notes'</span></span>
                                 <p>Add footer notes as text to the invoice.</p>
+                            </dd>
+                            <dt>transporter_vehicle</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>ΧΕΧ 8664</span></span>
+                                <p>Vehicle plate number. Used in delivery notes and sent to myDATA as <code>vehicleNumber</code>. Leading and trailing spaces are removed. Maximum 150 characters.</p>
+                            </dd>
+                            <dt>customer_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>5</span></span>
+                                <p>ID of a branch of the customer (see <a href="#customers-list-customer-branches-get">Customer branches</a>). myDATA receives the branch's <code>tax_installation_number</code> as the customer's installation, or <code>0</code> (head office) when the branch has none. In a delivery note whose recipient is the customer, this branch is also the delivery address. On a delivery note whose recipient is the customer, changing it also moves the delivery branch. Branch IDs must be positive integers and belong to the customer they are used for, otherwise the API returns <code>422</code>.</p>
+                            </dd>
+                            <dt>sender_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>6</span></span>
+                                <p>ID of a branch of the sender customer. Gives the loading address of a delivery note. Requires <code>sender_id</code>. For a branch of your own company use <code>branch_id</code>.</p>
+                            </dd>
+                            <dt>recipient_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>7</span></span>
+                                <p>ID of a branch of the recipient customer (<code>recipient_id</code>). Gives the delivery address of a delivery note. When the recipient is the customer, the delivery branch is <code>customer_branch_id</code>: a different <code>recipient_branch_id</code> returns <code>422</code>.</p>
+                            </dd>
+                            <dt>correlated_marks</dt>
+                            <dd><code>array</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>["400001977818946"]</span></span>
+                                <p>MARKs of documents that are not in Workadu, for example the supplier's document of a 10.1 Quantity receipt note, so the document does not have to be imported first. An array of MARKs or a comma separated string. Duplicates are removed and a value that is not a number returns <code>422</code>. Sent to myDATA as <code>correlatedInvoices</code> (types 1.6, 2.4, 5.1, 9.1, 10.1) or <code>multipleConnectedMarks</code> (other types), together with the MARK of <code>related_invoice_id</code>. myDATA accepts a single correlated document on a 10.1. Returned in the response as <code>correlated_marks</code>. The list replaces the stored one; an empty array or string removes all MARKs.</p>
                             </dd>
                         </dl>
                     </div><!--if action.schema.length--><!--    h5 Schema//   pre: code
@@ -5684,6 +6344,26 @@
                             <td>The provided currency code is not a valid ISO 4217 currency code.</td>
                         </tr>
                         <tr>
+                            <td><code>422</code></td>
+                            <td><code>The customer_branch_id 12 is not a branch of customer 99.</code></td>
+                            <td>A branch ID does not belong to the customer it is used for (<code>customer_branch_id</code>: the customer, <code>recipient_branch_id</code>: the recipient, <code>sender_branch_id</code>: the sender), or is not a positive integer. Nothing is created.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>sender_branch_id requires sender_id. For a branch of your own company use branch_id.</code></td>
+                            <td><code>sender_branch_id</code> was sent without <code>sender_id</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>When the recipient is the customer, the delivery branch is customer_branch_id. Send the branch there, or set a different recipient_id.</code></td>
+                            <td>A <code>recipient_branch_id</code> different from <code>customer_branch_id</code> was sent while the recipient is the customer. Send the branch as <code>customer_branch_id</code>, or set a different <code>recipient_id</code>.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>Invalid MARK "…" in correlated_marks. A MARK is a number.</code></td>
+                            <td>A value in <code>correlated_marks</code> is not a number. Nothing is created.</td>
+                        </tr>
+                        <tr>
                             <td><code>200</code></td>
                             <td><code>AADE submission failed</code></td>
                             <td>The invoice was created and published as <code>VALID</code>, but the AADE myData submission was rejected. The response returns HTTP 200 with the full invoice object. On success, AADE data is under <code>meta.fiscalization</code>. On failure, the errors are under <code>meta.fiscalization.warnings</code>. The <code>aade</code> object will have <code>null</code> mark/uid/qr_value on failure.</td>
@@ -5913,6 +6593,11 @@
                                 <p>ID of a related invoice (e.g. for credit notes).</p>
                             </dd>
 
+                            <dt>invoice.correlated_marks</dt>
+                            <dd><code>array</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <p>MARKs of documents that are not in Workadu, for example the supplier's document of a 10.1 Quantity receipt note, so the document does not have to be imported first. An array of MARKs or a comma separated string. Duplicates are removed and a value that is not a number returns <code>422</code>. Sent to myDATA as <code>correlatedInvoices</code> (types 1.6, 2.4, 5.1, 9.1, 10.1) or <code>multipleConnectedMarks</code> (other types), together with the MARK of <code>related_invoice_id</code>. myDATA accepts a single correlated document on a 10.1. Returned in the response as <code>correlated_marks</code>.</p>
+                            </dd>
+
                             <dt>invoice.branch_id</dt>
                             <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
                                 <p>Branch where the invoice is issued.</p>
@@ -5920,7 +6605,15 @@
 
                             <dt>invoice.customer_branch_id</dt>
                             <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
-                                <p>Branch of the customer associated with this invoice.</p>
+                                <p>ID of a branch of the customer (see <a href="#customers-list-customer-branches-get">Customer branches</a>). myDATA receives the branch's <code>tax_installation_number</code> as the customer's installation, or <code>0</code> (head office) when the branch has none. In a delivery note whose recipient is the customer, this branch is also the delivery address. Branch IDs must be positive integers and belong to the customer they are used for, otherwise the API returns <code>422</code>.</p>
+                            </dd>
+                            <dt>invoice.sender_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <p>ID of a branch of the sender customer. Gives the loading address of a delivery note. Requires <code>sender_id</code>. For a branch of your own company use <code>branch_id</code>.</p>
+                            </dd>
+                            <dt>invoice.recipient_branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <p>ID of a branch of the recipient customer (<code>recipient_id</code>). Gives the delivery address of a delivery note. When the recipient is the customer, the delivery branch is <code>customer_branch_id</code>: a different <code>recipient_branch_id</code> returns <code>422</code>.</p>
                             </dd>
 
                             <dt>invoice.includes_vat</dt>
@@ -5961,6 +6654,11 @@
                             <dt>invoice.transporter_id</dt>
                             <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
                                 <p>Customer ID of the transporter (used for delivery notes).</p>
+                            </dd>
+
+                            <dt>invoice.transporter_vehicle</dt>
+                            <dd><code>string</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <p>Vehicle plate number. Used in delivery notes and sent to myDATA as <code>vehicleNumber</code>. Leading and trailing spaces are removed. Maximum 150 characters.</p>
                             </dd>
 
                             <dt>invoice.dispatch_date</dt>

@@ -612,6 +612,11 @@ You can re-sort the results by add sorting filter at your request as [show here]
 |  GET    | /api/customers/{customer_id}{customer_id},...   | Get specific customers details                                                                                                                          |
 |  POST   | /api/customers/                                 | Add a new customer                                                                                                                                      |
 |  PATCH  | /api/customers/{customer_id}                    | Update customer’s details.                                                                                                                              |
+|  GET    | /api/customers/{customer_id}/branches           | List the branches of a customer |
+|  GET    | /api/customers/{customer_id}/branches/{branch_id} | Get a branch of a customer |
+|  POST   | /api/customers/{customer_id}/branches           | Add a branch to a customer |
+|  PUT    | /api/customers/{customer_id}/branches/{branch_id} | Update a branch of a customer |
+|  DELETE | /api/customers/{customer_id}/branches/{branch_id} | Delete a branch of a customer |
 
 
 ## Create a new Customer [POST /api/customers/]
@@ -675,6 +680,182 @@ You can re-sort the results by add sorting filter at your request as [show here]
 + Response 200
     + Attributes
         + `data`(patch_example_customer)
+
+
+## List Customer branches [GET /api/customers/{customer_id}/branches]
+A customer branch is an address of the customer other than its main address, for example a construction site. Use its id as `customer_branch_id`, `sender_branch_id` or `recipient_branch_id` on an invoice to set the loading or delivery address of a delivery note.
+
++ Parameters
+    + `customer_id` : `32161` (number, required) - The id of the customer.
+
++ Response 200 (application/json)
+    + Body
+
+            {
+                "data": [
+                    {
+                        "id": 5,
+                        "customer_id": 32161,
+                        "name": "Project Marousi",
+                        "address": "Kifisias Avenue 280, 15124, Marousi, Attica, GR",
+                        "street": "Kifisias Avenue 280",
+                        "postal_code": "15124",
+                        "city": "Marousi",
+                        "county": "Attica",
+                        "country": "GR",
+                        "phone": "2101234567",
+                        "tax_installation_number": 0,
+                        "default_branch": false
+                    }
+                ]
+            }
+
+## Get a Customer branch [GET /api/customers/{customer_id}/branches/{branch_id}]
+
++ Parameters
+    + `customer_id` : `32161` (number, required) - The id of the customer.
+    + `branch_id` : `5` (number, required) - The id of the branch.
+
++ Response 200 (application/json)
+    + Body
+
+            {
+                "data": {
+                    "id": 5,
+                    "customer_id": 32161,
+                    "name": "Project Marousi",
+                    "address": "Kifisias Avenue 280, 15124, Marousi, Attica, GR",
+                    "street": "Kifisias Avenue 280",
+                    "postal_code": "15124",
+                    "city": "Marousi",
+                    "county": "Attica",
+                    "country": "GR",
+                    "phone": "2101234567",
+                    "tax_installation_number": 0,
+                    "default_branch": false
+                }
+            }
+
+## Create a Customer branch [POST /api/customers/{customer_id}/branches]
+The address is stored as one text in the format `street, postal_code, city, county, country`, the same as the app, and is returned both as `address` and split into its parts. Fill in at least the street, postal code and city, so the address can be sent to myDATA.
+
++ Parameters
+    + `customer_id` : `32161` (number, required) - The id of the customer.
+    + `name` : `Project Marousi` (string, required) - Name of the branch, e.g. the project name. Maximum 100 characters.
+    + `street` : `Kifisias Avenue 280` (string, optional) - Street and number. Maximum 150 characters. Required unless `address` is sent.
+    + `postal_code` : `15124` (string, optional) - Postal code. Maximum 20 characters.
+    + `city` : `Marousi` (string, optional) - City. Maximum 60 characters.
+    + `county` : `Attica` (string, optional) - County / region. Maximum 60 characters.
+    + `country` : `GR` (string, optional) - Country code (ISO 3166-1 alpha-2). Maximum 3 characters.
+    + `address` : `` (string, optional) - The whole address as one text, instead of the separate fields. Ignored when any of `street`, `postal_code`, `city`, `county`, `country` is sent. Maximum 255 characters.
+    + `phone` : `2101234567` (string, optional) - Phone of the branch.
+    + `tax_installation_number` : `0` (number, optional) - The installation number of the branch in the tax registry (TAXISnet). Fill it in only when the branch is a registered installation of the customer. When empty or `0`, invoices are declared to myDATA at the customer's head office.
+    + `default_branch` : `false` (boolean, optional) - Make this the default branch of the customer. Only one branch of a customer can be the default.
+
++ Request (application/json)
+    + Body
+
+            {
+                "name": "Project Marousi",
+                "street": "Kifisias Avenue 280",
+                "postal_code": "15124",
+                "city": "Marousi",
+                "county": "Attica",
+                "country": "GR",
+                "phone": "2101234567"
+            }
+
++ Response 200 (application/json)
+    + Body
+
+            {
+                "data": {
+                    "id": 5,
+                    "customer_id": 32161,
+                    "name": "Project Marousi",
+                    "address": "Kifisias Avenue 280, 15124, Marousi, Attica, GR",
+                    "street": "Kifisias Avenue 280",
+                    "postal_code": "15124",
+                    "city": "Marousi",
+                    "county": "Attica",
+                    "country": "GR",
+                    "phone": "2101234567",
+                    "tax_installation_number": 0,
+                    "default_branch": false
+                }
+            }
+
+## Update a Customer branch [PUT /api/customers/{customer_id}/branches/{branch_id}]
+Send only the fields to change. Address fields that are not sent keep their current value.
+
++ Parameters
+    + `customer_id` : `32161` (number, required) - The id of the customer.
+    + `branch_id` : `5` (number, required) - The id of the branch.
+    + `name` : `Project Marousi` (string, optional) - Name of the branch, e.g. the project name. Maximum 100 characters.
+    + `street` : `Kifisias Avenue 280` (string, optional) - Street and number. Maximum 150 characters.
+    + `postal_code` : `15124` (string, optional) - Postal code. Maximum 20 characters.
+    + `city` : `Marousi` (string, optional) - City. Maximum 60 characters.
+    + `county` : `Attica` (string, optional) - County / region. Maximum 60 characters.
+    + `country` : `GR` (string, optional) - Country code (ISO 3166-1 alpha-2). Maximum 3 characters.
+    + `address` : `` (string, optional) - The whole address as one text, instead of the separate fields. Ignored when any of `street`, `postal_code`, `city`, `county`, `country` is sent. Maximum 255 characters.
+    + `phone` : `2101234567` (string, optional) - Phone of the branch.
+    + `tax_installation_number` : `0` (number, optional) - The installation number of the branch in the tax registry (TAXISnet). Fill it in only when the branch is a registered installation of the customer. When empty or `0`, invoices are declared to myDATA at the customer's head office.
+    + `default_branch` : `false` (boolean, optional) - Make this the default branch of the customer. Only one branch of a customer can be the default.
+
++ Request (application/json)
+    + Body
+
+            {
+                "postal_code": "15125",
+                "tax_installation_number": 3
+            }
+
++ Response 200 (application/json)
+    + Body
+
+            {
+                "data": {
+                    "id": 5,
+                    "customer_id": 32161,
+                    "name": "Project Marousi",
+                    "address": "Kifisias Avenue 280, 15125, Marousi, Attica, GR",
+                    "street": "Kifisias Avenue 280",
+                    "postal_code": "15125",
+                    "city": "Marousi",
+                    "county": "Attica",
+                    "country": "GR",
+                    "phone": "2101234567",
+                    "tax_installation_number": 3,
+                    "default_branch": false
+                }
+            }
+
+## Delete a Customer branch [DELETE /api/customers/{customer_id}/branches/{branch_id}]
+A branch used by invoices or payments, or with open asset movements, cannot be deleted (`400 Cannot delete current branch because it is used in existing documents`). Returns the deleted branch.
+
++ Parameters
+    + `customer_id` : `32161` (number, required) - The id of the customer.
+    + `branch_id` : `5` (number, required) - The id of the branch.
+
++ Response 200 (application/json)
+    + Body
+
+            {
+                "data": {
+                    "id": 5,
+                    "customer_id": 32161,
+                    "name": "Project Marousi",
+                    "address": "Kifisias Avenue 280, 15124, Marousi, Attica, GR",
+                    "street": "Kifisias Avenue 280",
+                    "postal_code": "15124",
+                    "city": "Marousi",
+                    "county": "Attica",
+                    "country": "GR",
+                    "phone": "2101234567",
+                    "tax_installation_number": 0,
+                    "default_branch": false
+                }
+            }
 
 
 # Group Invoices
@@ -764,6 +945,11 @@ This endpoint create an invoice (draft if status is not defined), for a given cu
     + `contract_reference`  :  `1231` (string, optional) - Contract reference. Required in B2G cases.
     + `contract_reference_code`  :  `1231` (string, optional) - Contract reference code. Required in B2G cases.
     + `assigning_authority_code`  :  `0000.E00000.0000` (string, optional) - Assigning authority code. Required in B2G cases.
+    + `transporter_vehicle`  :  `ΧΕΧ 8664` (string, optional) - Vehicle plate number. Used in delivery notes and sent to myDATA as `vehicleNumber`. Leading and trailing spaces are removed. Maximum 150 characters.
+    + `customer_branch_id`  :  `5` (number, optional) - ID of a branch of the customer (see Customer branches). myDATA receives the branch's `tax_installation_number` as the customer's installation, or `0` (head office) when the branch has none. In a delivery note whose recipient is the customer, this branch is also the delivery address. Branch IDs must be positive integers and belong to the customer they are used for, otherwise the API returns `422`.
+    + `sender_branch_id`  :  `6` (number, optional) - ID of a branch of the sender customer. Gives the loading address of a delivery note. Requires `sender_id`. For a branch of your own company use `branch_id`.
+    + `recipient_branch_id`  :  `7` (number, optional) - ID of a branch of the recipient customer (`recipient_id`). Gives the delivery address of a delivery note. When the recipient is the customer, the delivery branch is `customer_branch_id`: a different `recipient_branch_id` returns `422`.
+    + `correlated_marks`  :  `400001977818946` (array, optional) - MARKs of documents that are not in Workadu, for example the supplier's document of a 10.1 Quantity receipt note, so the document does not have to be imported first. An array of MARKs or a comma separated string. Duplicates are removed and a value that is not a number returns `422`. Sent to myDATA as `correlatedInvoices` (types 1.6, 2.4, 5.1, 9.1, 10.1) or `multipleConnectedMarks` (other types), together with the MARK of `related_invoice_id`. myDATA accepts a single correlated document on a 10.1. Returned in the response as `correlated_marks`.
     
 
 
@@ -805,6 +991,11 @@ This endpoint update an invoice, for its basic info.
     + `payment_type`  :  1222 (number, optional) - The series of the payment type of the invoice. This is required when the invoice is for digital tax.
     + `tag`  :  'Expense' (string, optional) - The tag of this specific invoice. 
     + `notes`:  'footer notes' (string, optional) - Add footer notes as text to the invoice. 
+    + `transporter_vehicle`  :  `ΧΕΧ 8664` (string, optional) - Vehicle plate number. Used in delivery notes and sent to myDATA as `vehicleNumber`. Leading and trailing spaces are removed. Maximum 150 characters.
+    + `customer_branch_id`  :  `5` (number, optional) - ID of a branch of the customer (see Customer branches). myDATA receives the branch's `tax_installation_number` as the customer's installation, or `0` (head office) when the branch has none. In a delivery note whose recipient is the customer, this branch is also the delivery address. On a delivery note whose recipient is the customer, changing it also moves the delivery branch. Branch IDs must be positive integers and belong to the customer they are used for, otherwise the API returns `422`.
+    + `sender_branch_id`  :  `6` (number, optional) - ID of a branch of the sender customer. Gives the loading address of a delivery note. Requires `sender_id`. For a branch of your own company use `branch_id`.
+    + `recipient_branch_id`  :  `7` (number, optional) - ID of a branch of the recipient customer (`recipient_id`). Gives the delivery address of a delivery note. When the recipient is the customer, the delivery branch is `customer_branch_id`: a different `recipient_branch_id` returns `422`.
+    + `correlated_marks`  :  `400001977818946` (array, optional) - MARKs of documents that are not in Workadu, for example the supplier's document of a 10.1 Quantity receipt note, so the document does not have to be imported first. An array of MARKs or a comma separated string. Duplicates are removed and a value that is not a number returns `422`. Sent to myDATA as `correlatedInvoices` (types 1.6, 2.4, 5.1, 9.1, 10.1) or `multipleConnectedMarks` (other types), together with the MARK of `related_invoice_id`. myDATA accepts a single correlated document on a 10.1. Returned in the response as `correlated_marks`. The list replaces the stored one; an empty array or string removes all MARKs.
     
 
 
