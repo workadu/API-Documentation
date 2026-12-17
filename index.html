@@ -148,6 +148,8 @@
                                 class="fa fa-plus"></i></span>Create a new Invoice line</a></li>
                         <li><a href="#invoices-list-company-series-get"><span class="badge get"><i
                                 class="fa fa-arrow-down"></i></span>List company Series</a></li>
+                        <li><a href="#invoices-list-inventories-get"><span class="badge get"><i
+                                class="fa fa-arrow-down"></i></span>List Inventories</a></li>
                         <li><a href="#invoices-publish-a-draft-invoice-post"><span class="badge post"><i
                                 class="fa fa-plus"></i></span>Publish a draft Invoice</a></li>
                         <li><a href="#invoices-list-withholdings-get"><span class="badge get"><i
@@ -4868,6 +4870,11 @@
                             <td>Get company series</td>
                         </tr>
                         <tr>
+                            <td>GET</td>
+                            <td>/api/inventories</td>
+                            <td>List the company's inventories</td>
+                        </tr>
+                        <tr>
                             <td>POST</td>
                             <td>/api/invoices/publish</td>
                             <td>Publish a Draft invoice and optionaly send it to email</td>
@@ -6308,6 +6315,10 @@
                         <code>referrer_unique_id</code> , the endpoint returns <code>409</code> if an invoice with that
                         ID already exists.</p>
 
+                    <p>When your company has more than one inventory, each line of the response also returns the
+                        <code>inventory_storage_id</code> it moved and, for goods moved between your inventories, the
+                        <code>to_inventory_storage_id</code>. The fields are left out of lines that name no inventory.</p>
+
                     <p><strong>Error codes</strong></p>
                     <table>
                         <thead>
@@ -6362,6 +6373,16 @@
                             <td><code>422</code></td>
                             <td><code>Invalid MARK "…" in correlated_marks. A MARK is a number.</code></td>
                             <td>A value in <code>correlated_marks</code> is not a number. Nothing is created.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The selected lines.0.inventory_storage_id is invalid.</code></td>
+                            <td>A line's <code>inventory_storage_id</code> or <code>to_inventory_storage_id</code> is not an inventory of your company. The response lists the field under <code>errors</code>. Nothing is created.</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>Choose the inventory the items are moved to.</code></td>
+                            <td>An internal transfer is published with an item line that has no <code>to_inventory_storage_id</code>. Nothing is created. Send it as a draft, or add the destination.</td>
                         </tr>
                         <tr>
                             <td><code>200</code></td>
@@ -6760,6 +6781,18 @@
                                 <p>CPV code for public procurement invoices.</p>
                             </dd>
 
+                            <dt>lines[].inventory_storage_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>2</span></span>
+                                <p>The inventory the line takes its stock from (or adds it to, on purchases). An ID from <a href="#invoices-list-inventories-get">List Inventories</a>. Used only when the line is matched to an item and the company has more than one inventory. When omitted, the line uses the inventory of an earlier line with the same item, then the default inventory of the series, then the company's default inventory. On a stock-take series every line counts the stock of the first inventory named.</p>
+                            </dd>
+
+                            <dt>lines[].to_inventory_storage_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;
+                                <span class="text-muted example"><strong>Example:&nbsp;</strong><span>3</span></span>
+                                <p>The inventory the goods are moved to. Applies only to an internal transfer series, or to a document that takes stock out (such as a sale or a delivery note) when the customer is your own company (same VAT number); the line then takes the stock out of <code>inventory_storage_id</code> and adds it to this inventory, so the total stock does not change. Ignored on any other document, or when it is the same as <code>inventory_storage_id</code>. Required on every item line of an internal transfer that is published.</p>
+                            </dd>
+
                         </dl>
                     </div>
                 </div>
@@ -7075,6 +7108,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td><code>The invoice is not valid or exist</code></td>
                             <td>The invoice_id does not exist</td>
                         </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>The selected lines.0.inventory_storage_id is invalid.</code></td>
+                            <td><code>inventory_storage_id</code> or <code>to_inventory_storage_id</code> is not an inventory of your company.</td>
+                        </tr>
                         </tbody>
                     </table>
                     <div class="title"><strong>URI Parameters</strong>
@@ -7134,6 +7172,16 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                                     class="text-muted example"><strong>Example:&nbsp;</strong><span>1</span></span>
                                 <p>The cpv code of this specific invoice line (see table 2). Required in B2G cases.</p>
                             </dd>
+                            <dt>inventory_storage_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>2</span></span>
+                                <p>The inventory the line takes its stock from. Same rules as <code>lines[].inventory_storage_id</code> in <a href="#invoices-create-invoice-with-lines-post">Create Invoice with Lines</a>.</p>
+                            </dd>
+                            <dt>to_inventory_storage_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(optional)</span>&nbsp;<span
+                                    class="text-muted example"><strong>Example:&nbsp;</strong><span>3</span></span>
+                                <p>The inventory the goods are moved to. Same rules as <code>lines[].to_inventory_storage_id</code> in <a href="#invoices-create-invoice-with-lines-post">Create Invoice with Lines</a>.</p>
+                            </dd>
                         </dl>
                     </div><!--if action.schema.length--><!--    h5 Schema//   pre: code
   //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
@@ -7183,6 +7231,80 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
   //     != self.highlight(action.schema, null, ['json', 'yaml', 'xml', 'console', 'php', 'sh'])
   // div(style="height: 1px;")
 --></div>
+            </div>
+            <hr class="split">
+            <!-- List Inventories -->
+            <div class="middle">
+                <div class="resource" id="invoices-list-inventories"><h3 class="resource-heading">List Inventories
+                    <a class="permalink" href="#invoices-list-inventories">&para;</a></h3></div>
+            </div>
+            <div class="right">
+                <div class="definition"><span class="method get">GET</span>&nbsp;<span class="uri"><span
+                        class="hostname">https://app.workadu.com</span>/api/inventories</span></div>
+                <div class="tabs">
+                    <div class="tabs">
+                        <div class="example-names"><span>Responses</span><span class="tab-button">200</span></div>
+                        <div class="tab">
+                            <div>
+                                <div class="inner"><h5>Body</h5>
+                                    <pre><code>{
+  "<span class="hljs-attribute">data</span>": <span class="hljs-value">[
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">1</span></span>,
+      "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Main inventory"</span></span>,
+      "<span class="hljs-attribute">branch_id</span>": <span class="hljs-value"><span class="hljs-literal">null</span></span>,
+      "<span class="hljs-attribute">is_default</span>": <span class="hljs-value"><span class="hljs-literal">true</span></span>
+    },
+    {
+      "<span class="hljs-attribute">id</span>": <span class="hljs-value"><span class="hljs-number">2</span></span>,
+      "<span class="hljs-attribute">name</span>": <span class="hljs-value"><span class="hljs-string">"Kifisia shop"</span></span>,
+      "<span class="hljs-attribute">branch_id</span>": <span class="hljs-value"><span class="hljs-number">14</span></span>,
+      "<span class="hljs-attribute">is_default</span>": <span class="hljs-value"><span class="hljs-literal">false</span></span>
+    }
+  ]</span>
+}</code></pre>
+                                    <div style="height: 1px;"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="middle">
+                <div class="action get" id="invoices-list-inventories-get">
+                    <h4 class="action-heading">
+                        <div class="name">List Inventories</div>
+                        <a class="method get" href="#invoices-list-inventories-get">GET</a><code class="uri">/api/inventories</code>
+                    </h4>
+                    <p>Lists the inventories (stock locations) of your company. Use their <code>id</code> as
+                        <code>inventory_storage_id</code> and <code>to_inventory_storage_id</code> on invoice lines.</p>
+                    <p>A company with a single inventory gets an empty list: its documents name no inventory and every
+                        line moves the stock of that inventory.</p>
+                    <div class="title"><strong>Response fields</strong>
+                        <div class="collapse-button show"><span class="close">Hide</span><span class="open">Show</span>
+                        </div>
+                    </div>
+                    <div class="collapse-content">
+                        <dl class="inner">
+                            <dt>data[].id</dt>
+                            <dd><code>number</code>
+                                <p>Inventory ID.</p>
+                            </dd>
+                            <dt>data[].name</dt>
+                            <dd><code>string</code>
+                                <p>Inventory name.</p>
+                            </dd>
+                            <dt>data[].branch_id</dt>
+                            <dd><code>number</code>&nbsp;<span>(nullable)</span>
+                                <p>The company branch the inventory is at. Goods moved to it are delivered to this branch's address.</p>
+                            </dd>
+                            <dt>data[].is_default</dt>
+                            <dd><code>boolean</code>
+                                <p>The inventory a line uses when it names none (unless the series has a default inventory of its own).</p>
+                            </dd>
+                        </dl>
+                    </div>
+                </div>
             </div>
             <hr class="split">
             <div class="middle">
@@ -7453,6 +7575,11 @@ Content-Disposition: inline; filename="INV-123.pdf"</code></pre>
                             <td><code>400</code></td>
                             <td><code>The invoice is already published with the same number!</code></td>
                             <td>Please provide a unique invoice number</td>
+                        </tr>
+                        <tr>
+                            <td><code>422</code></td>
+                            <td><code>Choose the inventory the items are moved to.</code></td>
+                            <td>The invoice is an internal transfer with an item line that has no <code>to_inventory_storage_id</code>. It stays a draft.</td>
                         </tr>
                         </tbody>
                     </table>

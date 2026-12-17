@@ -1027,6 +1027,7 @@ This endpoint create an invoice item line to be added to a draft invoice.
 |------------------|--------------------------------------------------------------------------------------| ----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `400`            | `The invoice is not in Draft mode`                                           | Please check the invoice status then |
 | `400`            | `The invoice is not valid or exist`                                           | The invoice_id does not exist |
+| `422`            | `The selected lines.0.inventory_storage_id is invalid.`                              | `inventory_storage_id` or `to_inventory_storage_id` is not an inventory of your company. |
 
 
 + Parameters 
@@ -1040,6 +1041,8 @@ This endpoint create an invoice item line to be added to a draft invoice.
     + `aade_measurement_code`  :  `1` (number, optional) - The aade measurement code of this specific invoice line (see table 2). Required in delivery notes.
     + `measurement_code`  :  `1` (number, optional) - The european measurement code of this specific invoice line (see table 2). Required in B2G cases.
     + `cpv_code`  :  `1` (number, optional) - The cpv code of this specific invoice line (see table 2). Required in B2G cases.
+    + `inventory_storage_id`  :  `2` (number, optional) - The inventory the line takes its stock from (or adds it to, on purchases), from [GET /api/inventories]. Used only when the line is matched to an item and the company has more than one inventory. When omitted, the line uses the inventory of an earlier line with the same item, then the default inventory of the series, then the company's default inventory.
+    + `to_inventory_storage_id`  :  `3` (number, optional) - The inventory the goods are moved to. Applies only to an internal transfer series, or to a document that takes stock out (such as a sale or a delivery note) when the customer is your own company (same VAT number). Ignored on any other document, or when it is the same as `inventory_storage_id`. Required on every item line of an internal transfer that is published.
 
 
 + Request Required
@@ -1067,6 +1070,19 @@ Seies are the documents type. For example series can be Invoice, Expense, Quote 
     + Attributes
         + `data`(Series)
 
+## List Inventories [GET /api/inventories]
+Lists the inventories (stock locations) of your company. Use their `id` as `inventory_storage_id` and `to_inventory_storage_id` on invoice lines.
+A company with a single inventory gets an empty list: its documents name no inventory and every line moves the stock of that inventory.
+
++ Response 200 (application/json)
+
+        {
+            "data": [
+                { "id": 1, "name": "Main inventory", "branch_id": null, "is_default": true },
+                { "id": 2, "name": "Kifisia shop", "branch_id": 14, "is_default": false }
+            ]
+        }
+
 ## Publish a draft Invoice [POST /api/invoices/publish/]
 This endpoint publish an already created invoice, and optionally send it to customer as PDF through email using the relative email template.
 
@@ -1076,6 +1092,7 @@ This endpoint publish an already created invoice, and optionally send it to cust
 |------------------|--------------------------------------------------------------------------------------| ----------------------------------------------------------------------------------------------------------------------------------------------------|
 | `400`            | `You didn't specify a correct invoice ID.`                                           | Please provide a valid invoice_id as a POST parameter |
 | `400`            | `The invoice is already published with the same number!`                             | Please provide a unique invoice number                |
+| `422`            | `Choose the inventory the items are moved to.`                                       | The invoice is an internal transfer with an item line that has no `to_inventory_storage_id`. It stays a draft. |
 
 + Parameters 
     + `invoice_id` :`1231` (number,required) - The invoice id of the specific resource.
